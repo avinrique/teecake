@@ -596,20 +596,24 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
           <div className="text-center py-16 bg-[#fffaf6] border-2 border-dashed border-[#e8ccd2] rounded-3xl p-8 max-w-xl mx-auto">
             <PlusCircle className="w-12 h-12 text-[#9e4c5b] mx-auto mb-3 opacity-80" />
             <h3 className="font-serif-display text-xl font-bold text-[#5e2632] mb-1">
-              Your Creations Catalog Is Empty
+              {isEditMode ? 'Your Creations Catalog Is Empty' : 'New Creations Coming Soon'}
             </h3>
             <p className="text-xs text-stone-600 mb-6 max-w-md mx-auto leading-relaxed">
-              You can now add your own creations with your own photographs and descriptions. Your custom photos will be saved permanently.
+              {isEditMode
+                ? 'You can now add your own creations with your own photographs and descriptions. Your custom photos will be saved permanently.'
+                : 'Our catalog is being updated. Please check back shortly.'}
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <button
-                onClick={onOpenAddModal}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-[#9e4c5b] hover:bg-[#853c49] rounded-xl shadow-md cursor-pointer transition-all hover:scale-105"
-              >
-                <PlusCircle className="w-4 h-4" />
-                <span>Add Your First Dish & Upload Photo</span>
-              </button>
-            </div>
+            {isEditMode && (
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  onClick={onOpenAddModal}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-[#9e4c5b] hover:bg-[#853c49] rounded-xl shadow-md cursor-pointer transition-all hover:scale-105"
+                >
+                  <PlusCircle className="w-4 h-4" />
+                  <span>Add Your First Dish & Upload Photo</span>
+                </button>
+              </div>
+            )}
           </div>
         ) : filteredItems.length === 0 ? (
           <div className="text-center py-16 bg-[#fffaf6] border border-dashed border-[#ebd0d6] rounded-2xl p-8">
@@ -620,7 +624,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                 : 'No creations match this filter'}
             </h3>
             <p className="text-xs text-stone-500 mb-4 max-w-md mx-auto">
-              {selectedCategory !== 'all'
+              {isEditMode && selectedCategory !== 'all'
                 ? `You can edit existing dishes into the "${selectedCategory}" category, rename this filter, or click below to add a new dish directly.`
                 : 'Try adjusting your search query or selecting a different category tab.'}
             </p>
@@ -635,19 +639,21 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
               >
                 Show All Dishes
               </button>
-              <button
-                onClick={onOpenAddModal}
-                className="px-4 py-2 text-xs font-semibold text-white bg-[#9e4c5b] hover:bg-[#853c49] rounded-xl shadow-xs cursor-pointer flex items-center gap-1.5"
-              >
-                <PlusCircle className="w-3.5 h-3.5" />
-                <span>Add New Dish</span>
-              </button>
+              {isEditMode && (
+                <button
+                  onClick={onOpenAddModal}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#9e4c5b] hover:bg-[#853c49] rounded-xl shadow-xs cursor-pointer flex items-center gap-1.5"
+                >
+                  <PlusCircle className="w-3.5 h-3.5" />
+                  <span>Add New Dish</span>
+                </button>
+              )}
             </div>
           </div>
         ) : (
           <div className="relative">
             {/* Backdrop for closing quick category picker */}
-            {openCategoryPickerId && (
+            {isEditMode && openCategoryPickerId && (
               <div
                 className="fixed inset-0 z-20"
                 onClick={() => {
@@ -662,7 +668,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                 const originalIndex = items.findIndex((i) => i.id === item.id);
                 const isSignature = item.featured || item.dishType === 'signature' || item.dishType === 'both';
                 const isGallery = item.inGallery || item.dishType === 'gallery' || item.dishType === 'both';
-                const isPickerOpen = openCategoryPickerId === item.id;
+                const isPickerOpen = isEditMode && openCategoryPickerId === item.id;
 
                 return (
                   <div
@@ -675,10 +681,12 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                       {/* Dish Image Container with drag & drop support */}
                       <div
                         onDragOver={(e) => {
+                          if (!isEditMode) return;
                           e.preventDefault();
                           e.stopPropagation();
                         }}
                         onDrop={(e) => {
+                          if (!isEditMode) return;
                           e.preventDefault();
                           e.stopPropagation();
                           const file = e.dataTransfer.files?.[0];
@@ -709,6 +717,13 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                           className="w-full h-full object-cover rounded-t-2xl group-hover:scale-105 transition-transform duration-500 cursor-pointer"
                           onClick={() => onOpenLightbox(originalIndex >= 0 ? originalIndex : 0)}
                         />
+                        {!isEditMode && !item.image && (
+                          <div className="absolute inset-0 bg-[#fbf5f7] flex flex-col items-center justify-center p-4 text-center overflow-hidden z-10">
+                            <Camera className="w-8 h-8 text-[#9e4c5b]/70 mb-1" />
+                            <span className="text-xs font-bold text-[#5c2430]">Photo coming soon</span>
+                          </div>
+                        )}
+                        {isEditMode && (
                         <label
                           style={{ display: item.image ? 'none' : 'flex' }}
                           onClick={(e) => e.stopPropagation()}
@@ -734,6 +749,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                           <span className="text-xs font-bold text-[#5c2430]">No photo</span>
                           <span className="text-[11px] font-semibold text-[#8b3d4d] underline mt-0.5">Click to choose or upload photo</span>
                         </label>
+                        )}
 
                         {/* Section Tags */}
                         <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 z-10 pointer-events-none">
@@ -752,6 +768,12 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                         {/* Category Badge & Quick Reassign */}
                         <div className="absolute top-2.5 right-2.5 z-20">
                           <div className="relative">
+                            {!isEditMode ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[10px] font-semibold bg-white/95 text-stone-700 rounded-full backdrop-blur-xs shadow-xs border border-stone-200/80">
+                                <Tag className="w-2.5 h-2.5 text-[#9e4c5b]" />
+                                <span className="truncate max-w-[100px]">{item.category}</span>
+                              </span>
+                            ) : (
                             <button
                               type="button"
                               onClick={(e) => {
@@ -767,6 +789,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                               <span className="truncate max-w-[100px]">{item.category}</span>
                               <ChevronDown className="w-2.5 h-2.5 text-stone-400" />
                             </button>
+                            )}
 
                             {isPickerOpen && (
                               <div
@@ -878,6 +901,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                           <Eye className="w-3.5 h-3.5 text-[#9e4c5b]" /> Inspect
                         </button>
 
+                        {isEditMode && (
                         <div className="flex items-center gap-1.5">
                           <label
                             onClick={(e) => e.stopPropagation()}
@@ -918,6 +942,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
+                        )}
                       </div>
                     </div>
 
@@ -995,6 +1020,8 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                   {/* Card Bottom Actions */}
                   <div className="px-4 py-2.5 bg-stone-50/60 border-t border-[#f2dbe0] flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5">
+                      {isEditMode && (
+                      <>
                       <button
                         onClick={() => onOpenEditModal(item)}
                         className="inline-flex items-center gap-1 text-[#8b3d4d] hover:text-[#5a2732] font-semibold cursor-pointer"
@@ -1028,9 +1055,12 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                           <span>{isSignature ? '★ Signature' : '+ Signature'}</span>
                         </button>
                       )}
+                      </>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-2">
+                      {isEditMode && (
                       <button
                         type="button"
                         onClick={() => onDeleteItem(item.id)}
@@ -1040,6 +1070,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                         <Trash2 className="w-3 h-3 text-red-500" />
                         <span className="text-[11px] font-medium text-stone-500 hover:text-red-600">Delete</span>
                       </button>
+                      )}
                       <button
                         onClick={() => onOpenLightbox(originalIndex >= 0 ? originalIndex : 0)}
                         className="text-stone-500 hover:text-stone-800 font-medium cursor-pointer"
@@ -1059,7 +1090,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
 
       {/* Customize & Self-Edit Filters Modal */}
       <EditFiltersModal
-        isOpen={isManageFiltersOpen}
+        isOpen={isEditMode && isManageFiltersOpen}
         onClose={() => setIsManageFiltersOpen(false)}
         categories={categories}
         items={items}
