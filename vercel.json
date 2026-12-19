@@ -1,0 +1,13 @@
+{
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/teecake.ts": { "includeFiles": "dist/index.html" }
+  },
+  "routes": [
+    { "src": "^/(?:index\\.html|admin/?)?$", "dest": "/api/teecake" },
+    { "src": "^/(api/.*|uploads/.*|healthz|_health)$", "dest": "/api/teecake" },
+    { "handle": "filesystem" }
+  ]
+}

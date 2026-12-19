@@ -20,12 +20,18 @@ export const EditModeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   useEffect(() => {
     let active = true;
+    const isAdminRoute = /^\/admin\/?$/.test(window.location.pathname);
     fetch('/api/auth/session', { cache: 'no-store' }).then(res => res.json()).then(data => {
       if (!active) return;
       setIsAdmin(data.isAdmin === true);
+      if (data.isAdmin !== true && isAdminRoute) {
+        setShowLogin(true);
+      }
       const params = new URLSearchParams(window.location.search);
       setEditing(data.isAdmin === true && params.get('mode') !== 'view' && params.get('edit') !== 'false' && params.get('view') !== 'true');
-    }).catch(() => {});
+    }).catch(() => {
+      if (active && isAdminRoute) setShowLogin(true);
+    });
     const expired = () => { setIsAdmin(false); setEditing(false); };
     window.addEventListener('teecake-auth-expired', expired);
     return () => { active = false; window.removeEventListener('teecake-auth-expired', expired); };
@@ -68,7 +74,7 @@ export const EditModeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       if (!response.ok) throw new Error(data.error || 'Unable to sign in.');
       setPassword('');
       // Reload public state before permitting edits, avoiding stale changes from an old tab.
-      window.location.assign(window.location.pathname + '?mode=edit' + window.location.hash);
+      window.location.assign('/?mode=edit' + window.location.hash);
     } catch (err) { setError(err instanceof Error ? err.message : 'Unable to sign in.'); }
     finally { setBusy(false); }
   };

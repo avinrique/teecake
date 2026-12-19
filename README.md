@@ -127,3 +127,16 @@ Admin emails, passwords, and session tokens are never included in public state.
 Run `npm test`, `npm run lint`, and `npm run build` to verify changes. The API
 tests use real Express middleware with in-memory HTTP streams, so they do not
 need permission to open local network ports.
+
+## MongoDB Atlas and Vercel
+
+1. Create a MongoDB Atlas Free cluster, a database user with read/write access to the TeeCake database, and an Atlas network access rule that allows the machine running the import and your Vercel functions to connect.
+2. Set `MONGODB_URI` locally and run `npm run import:mongodb` from the project root. Use `npm run import:mongodb -- /path/to/data` to import a snapshot from the active host. The importer preserves photo URLs and refuses to overwrite existing site state. It lists any referenced photos missing from the snapshot.
+3. Import the repository into Vercel. Set `MONGODB_URI`, `MONGODB_DB` if using a database name other than `teecake`, and the four admin environment variables from `.env.example` in the deployment environment. Use a separate database for previews that will be edited.
+4. Deploy and check the home page, `/api/app-data`, an existing photo, and an admin login. Vercel Hobby is for personal, non-commercial use. Use an eligible plan for a live bakery site.
+
+The same MongoDB database stores site state, uploaded photos, and admin sessions. New hosted uploads are limited to 3.2 MB per image. Local development can use the original file storage by leaving `MONGODB_URI` unset.
+
+### Run with local MongoDB
+
+With MongoDB listening on port 27017, set `MONGODB_URI=mongodb://127.0.0.1:27017` in `.env`, run `npm run import:mongodb` once, and restart TeeCake. Use `npm run import:mongodb -- --dry-run` to inventory images without connecting to MongoDB. TeeCake stores uploaded and inline images as Base64 strings in separate MongoDB documents and serves them at their image URLs. External image links continue to point to their original hosts.

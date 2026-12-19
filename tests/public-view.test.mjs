@@ -8,10 +8,11 @@ import { TypographyProvider } from '../src/context/TypographyContext.tsx';
 
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => null, setItem() {}, removeItem() {} } });
 
-test('public page renders content and login without exposing edit controls', () => {
+test('public page renders content without exposing login or edit controls', () => {
   const html = renderToString(React.createElement(EditModeProvider, null,
     React.createElement(TypographyProvider, null, React.createElement(App))));
-  assert.ok(html.includes('Admin sign in'));
+  assert.ok(!html.includes('Admin sign in'));
+  assert.ok(!html.includes('Edit website'));
   assert.ok(html.includes('TeeCake'));
   assert.ok(!html.includes('Master Control'));
   assert.ok(!html.includes('Save Dish &amp; Photo'));

@@ -13,3 +13,5 @@ data/recovery-backups/
 data/shared-app-state.backup.json
 *.pem
 *.key
+
+.vercel/

@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "test": "node --import ./node_modules/tsx/dist/loader.mjs --test tests/*.test.mjs"
+    "test": "node --import ./node_modules/tsx/dist/loader.mjs --test tests/*.test.mjs",
+    "import:mongodb": "node --import tsx scripts/import-mongodb.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -23,6 +24,7 @@
     "esbuild": "^0.25.0",
     "express": "^4.21.2",
     "lucide-react": "^0.546.0",
+    "mongodb": "^6.20.0",
     "motion": "^12.23.24",
     "qrcode": "^1.5.4",
     "react": "^19.0.1",

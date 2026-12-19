@@ -132,3 +132,15 @@ test('library edits do not invalidate the same admin site revision', () => fixtu
   assert.equal(saved.status, 200);
   assert.ok((await saved.json()).data.libraryPhotos.some(photo => photo.id === 'new-photo'));
 }));
+
+test('site saves extract inline images from nested settings', () => fixture(async ({ request }) => {
+  const dataUrl = 'data:image/png;base64,iVBORw0KGgo=';
+  const result = await post(request, '/api/app-data', { sections: [{ settings: { thumbnail: dataUrl } }] });
+  assert.equal(result.status, 200);
+  const { data } = await result.json();
+  const url = data.sections[0].settings.thumbnail;
+  assert.match(url, /^\/uploads\/media_[a-f0-9]+\.png$/);
+  const image = await request(url);
+  assert.equal(image.status, 200);
+  assert.equal(Buffer.from(await image.arrayBuffer()).toString('base64'), 'iVBORw0KGgo=');
+}));

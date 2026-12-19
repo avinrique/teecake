@@ -895,32 +895,34 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Action Buttons Toolbar */}
           <div className="hidden sm:flex items-center gap-2 lg:gap-2.5 flex-wrap justify-end">
             {/* Master Hide / Unhide Editor Options Toggle Button */}
-            <button
-              type="button"
-              onClick={toggleEditMode}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer shrink-0 shadow-2xs hover:shadow-xs ${
-                isEditMode
-                  ? 'bg-[#faeaee] hover:bg-[#f5d5dc] text-[#782837] border border-[#e4b3bc]'
-                  : 'bg-gradient-to-r from-[#9e4c5b] to-[#782837] hover:from-[#8d3a4b] hover:to-[#68202d] text-white shadow-sm ring-2 ring-[#e4b3bc]/40'
-              }`}
-              title={
-                isEditMode
-                  ? 'Hide all editor buttons, pencils & controls across the page (Switch to View Only Mode). Shortcut: Ctrl+E'
-                  : 'Sign in as an admin to edit this website'
-              }
-            >
-              {isEditMode ? (
-                <>
-                  <Eye className="w-3.5 h-3.5 text-[#9e4c5b]" />
-                  <span>Hide Editor (View Mode)</span>
-                </>
-              ) : (
-                <>
-                  <Edit3 className="w-3.5 h-3.5 text-pink-200" />
-                  <span>{isAdmin ? 'Edit website' : 'Admin sign in'}</span>
-                </>
-              )}
-            </button>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={toggleEditMode}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer shrink-0 shadow-2xs hover:shadow-xs ${
+                  isEditMode
+                    ? 'bg-[#faeaee] hover:bg-[#f5d5dc] text-[#782837] border border-[#e4b3bc]'
+                    : 'bg-gradient-to-r from-[#9e4c5b] to-[#782837] hover:from-[#8d3a4b] hover:to-[#68202d] text-white shadow-sm ring-2 ring-[#e4b3bc]/40'
+                }`}
+                title={
+                  isEditMode
+                    ? 'Hide all editor buttons, pencils & controls across the page (Switch to View Only Mode). Shortcut: Ctrl+E'
+                    : 'Edit this website'
+                }
+              >
+                {isEditMode ? (
+                  <>
+                    <Eye className="w-3.5 h-3.5 text-[#9e4c5b]" />
+                    <span>Hide Editor (View Mode)</span>
+                  </>
+                ) : (
+                  <>
+                    <Edit3 className="w-3.5 h-3.5 text-pink-200" />
+                    <span>Edit website</span>
+                  </>
+                )}
+              </button>
+            )}
 
             {/* Share with Friends & Cloud Sync Button - Available in both view and edit modes */}
             {onOpenShareModal && (
@@ -1142,29 +1144,31 @@ export const Header: React.FC<HeaderProps> = ({
           
           <div className="pt-2 flex flex-col gap-2">
             {/* Mobile Master Hide/Unhide Editor Toggle */}
-            <button
-              onClick={() => {
-                toggleEditMode();
-                setIsMobileMenuOpen(false);
-              }}
-              className={`w-full justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border shadow-xs cursor-pointer transition-all ${
-                isEditMode
-                  ? 'bg-[#faeaee] text-[#782837] border-[#e4b3bc]'
-                  : 'bg-gradient-to-r from-[#9e4c5b] to-[#782837] text-white border-[#b85e70]'
-              }`}
-            >
-              {isEditMode ? (
-                <>
-                  <Eye className="w-4 h-4 text-[#9e4c5b]" />
-                  <span>Hide Editor (Switch to View Only)</span>
-                </>
-              ) : (
-                <>
-                  <Edit3 className="w-4 h-4 text-pink-200" />
-                  <span>{isAdmin ? 'Edit website' : 'Admin sign in'}</span>
-                </>
-              )}
-            </button>
+            {isAdmin && (
+              <button
+                onClick={() => {
+                  toggleEditMode();
+                  setIsMobileMenuOpen(false);
+                }}
+                className={`w-full justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border shadow-xs cursor-pointer transition-all ${
+                  isEditMode
+                    ? 'bg-[#faeaee] text-[#782837] border-[#e4b3bc]'
+                    : 'bg-gradient-to-r from-[#9e4c5b] to-[#782837] text-white border-[#b85e70]'
+                }`}
+              >
+                {isEditMode ? (
+                  <>
+                    <Eye className="w-4 h-4 text-[#9e4c5b]" />
+                    <span>Hide Editor (Switch to View Only)</span>
+                  </>
+                ) : (
+                  <>
+                    <Edit3 className="w-4 h-4 text-pink-200" />
+                    <span>Edit website</span>
+                  </>
+                )}
+              </button>
+            )}
 
             {onOpenShareModal && (
               <button
