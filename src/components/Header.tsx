@@ -266,8 +266,8 @@ export const Header: React.FC<HeaderProps> = ({
             <Phone className="w-3 h-3 text-[#c99750]" /> {contact.phone}
           </a>
 
-          {/* Quick loop control & settings button */}
-          <button
+          {/* Quick loop control & settings button (admin edit mode only) */}
+          {isEditMode && <button
             onClick={() => setShowBackdropControls(!showBackdropControls)}
             className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/95 border border-[#e8c0c8] text-[#7a3b47] hover:bg-white hover:text-[#9e4c5b] cursor-pointer shadow-2xs transition-all"
             title="Adjust blossom backdrop endless loop & timer settings"
@@ -284,12 +284,12 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="hidden lg:inline text-[10px] text-[#915f69]">
               • {Math.round(backdropSettings.opacity * 100)}%
             </span>
-          </button>
+          </button>}
         </div>
       </div>
 
       {/* Flower & Blossom Backdrops floating control panel */}
-      {showBackdropControls && (
+      {isEditMode && showBackdropControls && (
         <div className="absolute right-2 sm:right-4 top-11 z-50 bg-[#fffbf8] border border-[#e4b3bc] rounded-2xl shadow-2xl p-4 sm:p-5 w-[350px] sm:w-[440px] max-h-[88vh] overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-150">
           
           {/* Panel Header */}
@@ -1071,13 +1071,13 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Mobile controls */}
           <div className="flex sm:hidden items-center gap-2 shrink-0">
-            <button
+            {isEditMode && <button
               onClick={() => setShowBackdropControls(!showBackdropControls)}
               className="p-2 rounded-lg text-[#5e2632] hover:bg-[#fcedf0] transition-colors"
               title="Backdrop Settings"
             >
               <Flower2 className="w-5 h-5 text-[#df7084]" />
-            </button>
+            </button>}
 
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}

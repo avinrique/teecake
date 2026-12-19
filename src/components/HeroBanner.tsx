@@ -1,4 +1,5 @@
 import React from 'react';
+import { useEditMode } from '../context/EditModeContext';
 import { Sparkles, Utensils, Images, Heart, ChevronDown, Grid, Edit3 } from 'lucide-react';
 import { CafeContactDetails, PageTexts } from '../types';
 import { EditableText } from './EditableText';
@@ -24,6 +25,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   galleryCount = 20,
   onOpenPageTextModal,
 }) => {
+  const { isEditMode } = useEditMode();
   return (
     <section id="home" data-section="hero" className="relative pt-8 pb-16 md:pt-14 md:pb-24 overflow-hidden scroll-mt-24">
       <span id="hero" className="sr-only" aria-hidden="true" />
@@ -108,7 +110,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               />
             </div>
 
-            {onOpenPageTextModal && (
+            {isEditMode && onOpenPageTextModal && (
               <button
                 type="button"
                 onClick={onOpenPageTextModal}

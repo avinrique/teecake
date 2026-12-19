@@ -22,6 +22,7 @@ import { BakeryItem, PageTexts } from '../types';
 import { DEFAULT_CATEGORIES } from '../data/initialData';
 import { EditableText } from './EditableText';
 import { EditFiltersModal } from './EditFiltersModal';
+import { useEditMode } from '../context/EditModeContext';
 
 interface AllDishesSectionProps {
   items: BakeryItem[];
@@ -60,7 +61,8 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
   onQuickUploadPhoto,
   onQuickAddNewWithFile,
 }) => {
-  const [activeFilter, setActiveFilter] = useState<'all' | 'signature' | 'gallery'>('all');
+  const { isEditMode } = useEditMode();
+  const [activeFilter,setActiveFilter] = useState<'all' | 'signature' | 'gallery'>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -364,7 +366,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                 />
               </div>
 
-              {onClearAllDishes && items.length > 0 && (
+              {isEditMode && onClearAllDishes && items.length > 0 && (
                 <button
                   type="button"
                   onClick={onClearAllDishes}
@@ -376,13 +378,15 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                 </button>
               )}
 
-              <button
-                onClick={onOpenAddModal}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#9e4c5b] hover:bg-[#853c49] rounded-xl shadow-xs cursor-pointer whitespace-nowrap transition-colors"
-                title="Add a new bakery dish"
-              >
-                <PlusCircle className="w-4 h-4" /> Add Dish
-              </button>
+              {isEditMode && (
+                <button
+                  onClick={onOpenAddModal}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#9e4c5b] hover:bg-[#853c49] rounded-xl shadow-xs cursor-pointer whitespace-nowrap transition-colors"
+                  title="Add a new bakery dish"
+                >
+                  <PlusCircle className="w-4 h-4" /> Add Dish
+                </button>
+              )}
             </div>
           </div>
 
@@ -429,7 +433,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
               {categories.map((cat) => {
                 const count = getCategoryCount(cat);
                 const isSelected = selectedCategory === cat;
-                const isInlineEditing = inlineEditingCat === cat;
+                const isInlineEditing = isEditMode && inlineEditingCat === cat;
 
                 if (isInlineEditing) {
                   return (
@@ -493,18 +497,20 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                     </span>
 
                     {/* Self-Edit pencil button directly on the pill */}
-                    <button
-                      type="button"
-                      onClick={(e) => handleStartInlineEdit(cat, e)}
-                      className={`p-0.5 rounded transition-opacity cursor-pointer ${
-                        isSelected
-                          ? 'text-white/70 hover:text-white hover:bg-white/20'
-                          : 'text-stone-400 hover:text-[#9e4c5b] hover:bg-[#faeaee]'
-                      }`}
-                      title={`Edit/Rename filter "${cat}"`}
-                    >
-                      <Edit2 className="w-2.5 h-2.5" />
-                    </button>
+                    {isEditMode && (
+                      <button
+                        type="button"
+                        onClick={(e) => handleStartInlineEdit(cat, e)}
+                        className={`p-0.5 rounded transition-opacity cursor-pointer ${
+                          isSelected
+                            ? 'text-white/70 hover:text-white hover:bg-white/20'
+                            : 'text-stone-400 hover:text-[#9e4c5b] hover:bg-[#faeaee]'
+                        }`}
+                        title={`Edit/Rename filter "${cat}"`}
+                      >
+                        <Edit2 className="w-2.5 h-2.5" />
+                      </button>
+                    )}
                   </div>
                 );
               })}
@@ -512,7 +518,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
 
             {/* Right side: Self-Edit & Manage Filters buttons */}
             <div className="flex items-center gap-2 shrink-0">
-              {quickAddOpen ? (
+              {!isEditMode ? null : quickAddOpen ? (
                 <form onSubmit={handleQuickAdd} className="inline-flex items-center gap-1 bg-white p-1 rounded-xl border border-[#ebd0d6] shadow-2xs">
                   <input
                     type="text"
@@ -550,15 +556,17 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                 </button>
               )}
 
-              <button
-                type="button"
-                onClick={() => setIsManageFiltersOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-white bg-[#8b3d4d] hover:bg-[#732f3d] rounded-xl shadow-2xs cursor-pointer transition-colors"
-                title="Open filter management modal to edit text, reorder, or remove filters"
-              >
-                <SlidersHorizontal className="w-3 h-3" />
-                <span>Manage Filters</span>
-              </button>
+              {isEditMode && (
+                <button
+                  type="button"
+                  onClick={() => setIsManageFiltersOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-white bg-[#8b3d4d] hover:bg-[#732f3d] rounded-xl shadow-2xs cursor-pointer transition-colors"
+                  title="Open filter management modal to edit text, reorder, or remove filters"
+                >
+                  <SlidersHorizontal className="w-3 h-3" />
+                  <span>Manage Filters</span>
+                </button>
+              )}
 
               {/* Global Pop Down / Minimize Ingredients for all dishes */}
               <button

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { BakeryItem } from '../types';
 import { DEFAULT_CATEGORIES } from '../data/initialData';
+import { useEditMode } from '../context/EditModeContext';
 
 interface LightboxModalProps {
   isOpen: boolean;
@@ -57,6 +58,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
   onRequestReplacePhoto,
   categories = DEFAULT_CATEGORIES,
 }) => {
+  const { isEditMode } = useEditMode();
   const [isEditingText, setIsEditingText] = useState(false);
   const [editName, setEditName] = useState('');
   const [editCategory, setEditCategory] = useState<BakeryItem['category']>('Cakes & TeaCakes');
@@ -68,6 +70,14 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
   const [isZoomed, setIsZoomed] = useState(false);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const moreMenuRef = useRef<HTMLDivElement | null>(null);
+
+  // Drop any in-progress editing UI if edit mode is turned off
+  useEffect(() => {
+    if (!isEditMode) {
+      setIsEditingText(false);
+      setIsMoreMenuOpen(false);
+    }
+  }, [isEditMode]);
 
   // Close More menu when clicking outside
   useEffect(() => {
@@ -188,6 +198,8 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
             {isZoomed ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
 
+          {isEditMode && (
+          <>
           {/* Edit Text Toggle */}
           <button
             onClick={() => setIsEditingText(!isEditingText)}
@@ -380,6 +392,8 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
           >
             <Trash2 className="w-3.5 h-3.5 text-red-400" /> <span className="hidden sm:inline">Delete</span>
           </button>
+          </>
+          )}
 
           {/* Close Lightbox */}
           <button
@@ -434,6 +448,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
           />
 
           {/* Quick Photo Swap overlay button */}
+          {isEditMode && (
           <button
             onClick={() => onRequestReplacePhoto(currentItem)}
             className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 px-3 py-1.5 bg-black/75 hover:bg-black text-white text-xs font-medium rounded-lg backdrop-blur-xs border border-white/20 transition-colors cursor-pointer shadow-md"
@@ -441,11 +456,12 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
           >
             <Upload className="w-3.5 h-3.5 text-[#f0afbd]" /> Change Photo
           </button>
+          )}
         </div>
 
         {/* Right / Side Panel: Dish Details & Full Text Editing Option */}
         <div className="w-full md:w-96 max-h-[65vh] overflow-y-auto bg-stone-900/90 border border-white/15 rounded-xl p-5 text-white/90 backdrop-blur-md shadow-2xl flex flex-col justify-between">
-          {isEditingText ? (
+          {isEditMode && isEditingText ? (
             /* Live Edit Form inside Lightbox */
             <div className="space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-white/10">
@@ -656,6 +672,8 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
                 </div>
               </div>
 
+              {isEditMode && (
+              <>
               {/* Swap Position Controls within Lightbox */}
               <div className="pt-3 border-t border-white/10">
                 <div className="flex items-center justify-between text-xs text-stone-400 mb-2">
@@ -738,6 +756,8 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
                   <Trash2 className="w-3.5 h-3.5" /> Delete
                 </button>
               </div>
+              </>
+              )}
             </div>
           )}
         </div>
@@ -747,7 +767,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
       <div className="bg-stone-950/95 border-t border-white/15 px-4 py-2.5 z-20">
         <div className="flex items-center justify-between mb-1.5 px-1">
           <span className="text-[11px] uppercase tracking-wider text-stone-400 font-semibold flex items-center gap-1.5">
-            Quick Filmstrip ({items.length} photos) — click any to jump, or use swap buttons
+            Quick Filmstrip ({items.length} photos) — click any to jump{isEditMode ? ', or use swap buttons' : ''}
           </span>
           <span className="text-[11px] text-[#f7cdd6]">
             Active: #{currentIndex + 1} &bull; {currentItem.name}
@@ -784,6 +804,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
                 </button>
 
                 {/* Quick Swap Overlay Controls on Hover */}
+                {isEditMode && (
                 <div className="absolute -top-1 -right-1 hidden group-hover:flex items-center bg-black/80 rounded shadow-md z-30">
                   {idx > 0 && (
                     <button
@@ -810,6 +831,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
                     </button>
                   )}
                 </div>
+                )}
               </div>
             );
           })}

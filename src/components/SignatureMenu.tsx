@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { BakeryItem, PageTexts } from '../types';
 import { EditableText } from './EditableText';
+import { useEditMode } from '../context/EditModeContext';
 import {
   saveItemsToIndexedDB,
   safeSaveItemsToLocalStorage,
@@ -72,6 +73,8 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
   onDuplicateItem,
   onQuickUploadPhoto,
 }) => {
+  const { isEditMode } = useEditMode();
+
   // Live signature dishes: any dish from catalog that is marked as signature or featured
   const signatureDishes = items.filter(
     (item) => item.featured || item.dishType === 'signature' || item.dishType === 'both'
@@ -391,6 +394,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
               <span>{isPlaying ? 'Pause' : 'Play'}</span>
             </button>
 
+            {isEditMode && (<>
             {/* Quick Timer Presets */}
             <div className="inline-flex items-center bg-[#f7ebe6] rounded-full p-0.5 border border-[#ebd0d6]">
               {[0.5, 1.0, 2.0, 3.0, 5.0].map((preset) => (
@@ -609,6 +613,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
               <PlusCircle className="w-3.5 h-3.5" />
               <span>Add Signature Dish</span>
             </button>
+            </>)}
           </div>
         </div>
 
@@ -639,6 +644,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
             <p className="text-xs text-stone-500 mb-4 max-w-md mx-auto">
               Any creation you mark as Signature in the catalog or add below will appear in this live slow-fading presentation.
             </p>
+            {isEditMode && (
             <button
               onClick={onOpenAddModal}
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#9e4c5b] hover:bg-[#853c49] rounded-xl shadow-xs cursor-pointer"
@@ -646,6 +652,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
               <PlusCircle className="w-3.5 h-3.5" />
               <span>Add First Signature Dish</span>
             </button>
+            )}
           </div>
         ) : (
           <div className="space-y-6">
@@ -709,7 +716,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
               <div className="absolute top-3 right-3 flex items-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity z-20">
                 
                 {/* Swap Left / Right position in Signature list */}
-                {onSwapItems && signatureDishes.length > 1 && (
+                {isEditMode && onSwapItems && signatureDishes.length > 1 && (
                   <div className="inline-flex items-center bg-black/60 backdrop-blur-xs rounded-lg p-0.5 border border-white/10">
                     <button
                       type="button"
@@ -745,6 +752,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
                   <Maximize2 className="w-4 h-4 text-[#f0afbd]" />
                 </button>
 
+                {isEditMode && (<>
                 {/* Crop or replace photo */}
                 <label
                   className="relative p-1.5 bg-black/60 hover:bg-black text-white rounded-lg backdrop-blur-xs cursor-pointer transition-colors shadow-md overflow-hidden"
@@ -920,6 +928,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
+                </>)}
               </div>
 
               {/* Bottom Overlay: ONLY PHOTO AND NAME OF THE DISH ARE DISPLAYED */}
@@ -968,7 +977,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
                   </span>
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] text-stone-500">
-                      Click to select • Use arrows below to swap order
+                      {isEditMode ? 'Click to select • Use arrows below to swap order' : 'Click to select'}
                     </span>
                     <button
                       type="button"
@@ -1025,7 +1034,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
                         </button>
 
                         {/* Quick Swap Left & Right Buttons */}
-                        {onSwapItems && signatureDishes.length > 1 && (
+                        {isEditMode && onSwapItems && signatureDishes.length > 1 && (
                           <div className="flex items-center justify-between mt-1 px-0.5 pt-0.5 border-t border-black/10">
                             <button
                               type="button"

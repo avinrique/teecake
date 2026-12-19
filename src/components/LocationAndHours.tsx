@@ -1,4 +1,5 @@
 import React from 'react';
+import { useEditMode } from '../context/EditModeContext';
 import {
   Clock,
   Phone,
@@ -27,6 +28,7 @@ export const LocationAndHours: React.FC<LocationAndHoursProps> = ({
   pageTexts,
   onUpdatePageText,
 }) => {
+  const { isEditMode } = useEditMode();
   const heading = pageTexts?.locationHeading || 'Contact & Custom Orders';
   const subheading =
     pageTexts?.locationSubheading ||
@@ -68,14 +70,14 @@ export const LocationAndHours: React.FC<LocationAndHoursProps> = ({
             />
           </div>
 
-          <div className="mt-3">
+          {isEditMode && <div className="mt-3">
             <button
               onClick={onOpenEditModal}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#8b3d4d] bg-white/90 border border-[#e8c0c8] rounded-full hover:bg-[#fff0f3] cursor-pointer shadow-2xs transition-colors"
             >
               <Edit2 className="w-3.5 h-3.5" /> Edit Contact Number, Email & Hours
             </button>
-          </div>
+          </div>}
         </div>
 
         {/* Info Grid */}

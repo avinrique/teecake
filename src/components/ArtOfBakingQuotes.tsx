@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { BakingQuote, PageTexts, QuoteStyleSettings } from '../types';
 import { EditableText } from './EditableText';
+import { useEditMode } from '../context/EditModeContext';
 
 interface ArtOfBakingQuotesProps {
   quotes: BakingQuote[];
@@ -41,6 +42,7 @@ export const ArtOfBakingQuotes: React.FC<ArtOfBakingQuotesProps> = ({
   pageTexts,
   onUpdatePageText,
 }) => {
+  const { isEditMode } = useEditMode();
   const [isAddingQuote, setIsAddingQuote] = useState(false);
   const [showTypographyControls, setShowTypographyControls] = useState(false);
 
@@ -195,6 +197,7 @@ export const ArtOfBakingQuotes: React.FC<ArtOfBakingQuotesProps> = ({
           </div>
 
           {/* Action Bar: Typography Customizer & Add Quote */}
+          {isEditMode && (
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
             <button
               onClick={() => setShowTypographyControls(!showTypographyControls)}
@@ -217,10 +220,11 @@ export const ArtOfBakingQuotes: React.FC<ArtOfBakingQuotesProps> = ({
               <span>{isAddingQuote ? 'Cancel Adding' : 'Add Custom Baking Quote'}</span>
             </button>
           </div>
+          )}
         </div>
 
         {/* Dynamic Typography & Visibility Control Panel */}
-        {showTypographyControls && (
+        {isEditMode && showTypographyControls && (
           <div className="max-w-4xl mx-auto mb-10 bg-[#fffdfb] border-2 border-[#e8bcc5] rounded-2xl p-5 sm:p-6 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
             <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#ebd4d9]">
               <div className="flex items-center gap-2">
@@ -514,7 +518,7 @@ export const ArtOfBakingQuotes: React.FC<ArtOfBakingQuotesProps> = ({
         )}
 
         {/* Add Quote Inline Form */}
-        {isAddingQuote && (
+        {isEditMode && isAddingQuote && (
           <div className="max-w-xl mx-auto mb-10 bg-[#fffdfb] border border-[#e4b3bc] rounded-2xl p-5 shadow-lg animate-in fade-in duration-200">
             <h4 className="font-serif-display font-semibold text-base text-[#4a1c26] mb-3 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#c99750]" /> New Baking Quote
@@ -581,7 +585,7 @@ export const ArtOfBakingQuotes: React.FC<ArtOfBakingQuotesProps> = ({
         {/* Quotes Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {quotes.map((q) => {
-            const isEditing = editingQuoteId === q.id;
+            const isEditing = isEditMode && editingQuoteId === q.id;
 
             if (isEditing) {
               return (
@@ -703,6 +707,7 @@ export const ArtOfBakingQuotes: React.FC<ArtOfBakingQuotesProps> = ({
                   </span>
 
                   {/* Actions to edit/delete */}
+                  {isEditMode && (
                   <div className={`${isCentered ? 'absolute right-0' : ''} opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1.5`}>
                     <button
                       onClick={() => handleStartEdit(q)}
@@ -729,6 +734,7 @@ export const ArtOfBakingQuotes: React.FC<ArtOfBakingQuotesProps> = ({
                       </button>
                     )}
                   </div>
+                  )}
                 </div>
               </div>
             );

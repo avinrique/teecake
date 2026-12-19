@@ -1,4 +1,5 @@
 import React from 'react';
+import { useEditMode } from '../context/EditModeContext';
 import { BrandLogo } from './BrandLogo';
 import { CafeContactDetails, BackdropSettings, PageTexts } from '../types';
 import { Sparkles, MapPin, Phone, Mail, Heart, Sliders, Instagram } from 'lucide-react';
@@ -27,6 +28,7 @@ export const Footer: React.FC<FooterProps> = ({
   itemCount,
   pageTexts,
 }) => {
+  const { isEditMode } = useEditMode();
   return (
     <footer className="relative z-10 bg-[#fffdfa]/95 border-t border-[#edd4d9] pt-14 pb-10 text-[#4a2e33] backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -65,8 +67,8 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
           </div>
 
-          {/* Blossoms Backdrop Ambience & Quick Controls (3 cols) */}
-          <div className="lg:col-span-3 space-y-4">
+          {/* Blossoms Backdrop Ambience & Quick Controls (3 cols) — admin only */}
+          {isEditMode && <div className="lg:col-span-3 space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="font-victorian font-bold text-base text-[#4a1c26] flex items-center gap-1.5">
                 <Sliders className="w-4 h-4 text-[#c99750]" /> Blossoms Ambience
@@ -122,13 +124,13 @@ export const Footer: React.FC<FooterProps> = ({
                 )}
               </div>
             </div>
-          </div>
+          </div>}
 
-          {/* Instagram Page & Scannable QR Code (5 cols) */}
-          <div id="footer-instagram" className="lg:col-span-5 space-y-3 scroll-mt-10">
+          {/* Instagram Page & Scannable QR Code (5 cols, 8 when the admin column is hidden) */}
+          <div id="footer-instagram" className={`${isEditMode ? 'lg:col-span-5' : 'lg:col-span-8'} space-y-3 scroll-mt-10`}>
             <InstagramQrCard
               contact={contact}
-              onUpdateContact={onUpdateContact}
+              onUpdateContact={isEditMode ? onUpdateContact : undefined}
               variant="footer"
             />
           </div>

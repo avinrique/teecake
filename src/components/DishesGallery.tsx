@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { BakeryItem, PageTexts } from '../types';
 import { EditableText } from './EditableText';
+import { useEditMode } from '../context/EditModeContext';
 
 interface DishesGalleryProps {
   items: BakeryItem[];
@@ -60,6 +61,7 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
   onDeleteItem,
   onQuickUploadPhoto,
 }) => {
+  const { isEditMode } = useEditMode();
   const [activeMoreMenuId, setActiveMoreMenuId] = useState<string | null>(null);
   const moreMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -145,20 +147,24 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
               <Images className="w-3.5 h-3.5" />
               Dishes Gallery ({galleryItems.length} Items)
             </span>
-            <span className="text-xs text-stone-500">
-              Select or swap thumbnails below to reorder
-            </span>
+            {isEditMode && (
+              <span className="text-xs text-stone-500">
+                Select or swap thumbnails below to reorder
+              </span>
+            )}
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={onOpenAddModal}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-[#9e4c5b] hover:bg-[#853c49] rounded-full shadow-xs cursor-pointer transition-colors"
-              title="Add a new dish to this gallery"
-            >
-              <PlusCircle className="w-3.5 h-3.5" /> Add Gallery Dish
-            </button>
-          </div>
+          {isEditMode && (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={onOpenAddModal}
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-[#9e4c5b] hover:bg-[#853c49] rounded-full shadow-xs cursor-pointer transition-colors"
+                title="Add a new dish to this gallery"
+              >
+                <PlusCircle className="w-3.5 h-3.5" /> Add Gallery Dish
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Horizontal Filmstrip Carousel (All Gallery Dishes) */}
@@ -171,13 +177,15 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
             <p className="text-xs text-stone-500 mb-4 max-w-md mx-auto">
               Any creation added to the Gallery section will appear here with filmstrip navigation and full showcase previews.
             </p>
-            <button
-              onClick={onOpenAddModal}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#9e4c5b] hover:bg-[#853c49] rounded-xl shadow-xs cursor-pointer"
-            >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span>Add First Gallery Dish</span>
-            </button>
+            {isEditMode && (
+              <button
+                onClick={onOpenAddModal}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#9e4c5b] hover:bg-[#853c49] rounded-xl shadow-xs cursor-pointer"
+              >
+                <PlusCircle className="w-3.5 h-3.5" />
+                <span>Add First Gallery Dish</span>
+              </button>
+            )}
           </div>
         ) : (
           <div className="bg-[#fffdfb]/80 border border-[#ebd4d9] rounded-2xl p-4 shadow-sm backdrop-blur-xs mb-8">
@@ -186,7 +194,7 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
               Dishes Gallery Filmstrip ({galleryItems.length} creations):
             </span>
             <span className="text-[11px] text-stone-500">
-              Click thumbnail to preview • Use arrows to swap positions
+              {isEditMode ? 'Click thumbnail to preview • Use arrows to swap positions' : 'Click thumbnail to preview'}
             </span>
           </div>
 
@@ -214,6 +222,7 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                       />
+                      {isEditMode && (
                       <button
                         type="button"
                         onClick={(e) => {
@@ -225,6 +234,7 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
                       >
                         <Trash2 className="w-2.5 h-2.5" />
                       </button>
+                      )}
                       <span className="absolute bottom-1 right-1 px-1.5 py-0.5 text-[9px] font-mono font-bold bg-black/70 text-white rounded">
                         #{idx + 1}
                       </span>
@@ -236,6 +246,7 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
                   </div>
 
                   {/* Easy Swap Buttons (Left and Right) */}
+                  {isEditMode && (
                   <div className="flex items-center justify-between mt-1 px-0.5 pt-0.5 border-t border-black/10">
                     <button
                       onClick={(e) => {
@@ -291,6 +302,7 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
                       <ArrowRight className="w-3 h-3" />
                     </button>
                   </div>
+                  )}
                 </div>
               );
             })}
@@ -348,12 +360,14 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
               </button>
 
               {/* Replace Photo Overlay */}
+              {isEditMode && (
               <button
                 onClick={() => onOpenReplacePhoto(currentItem)}
                 className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 px-3 py-1.5 bg-black/65 hover:bg-black text-white text-xs font-medium rounded-lg backdrop-blur-xs transition-all shadow-md cursor-pointer z-20"
               >
                 <Camera className="w-3.5 h-3.5 text-[#f0afbd]" /> Crop / Change Photo
               </button>
+              )}
             </div>
 
             {/* Right Details Panel (5 cols) (NO PRICE) */}
@@ -394,6 +408,7 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
                 </div>
 
                 {/* Gallery Position Reorder & Swap Bar in Showcase */}
+                {isEditMode && (
                 <div className="mb-4 p-3 rounded-xl bg-[#fdf2f4]/90 border border-[#f0d4da] flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-1.5">
                     <ArrowUpDown className="w-3.5 h-3.5 text-[#9e4c5b]" />
@@ -469,10 +484,12 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
                     </button>
                   </div>
                 </div>
+                )}
               </div>
 
               {/* Action Footer in Showcase with FULLY FUNCTIONAL More Options */}
               <div className="pt-4 border-t border-[#edd4d9] flex flex-wrap items-center justify-between gap-2 relative">
+                {isEditMode && (
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => onOpenEditModal(currentItem)}
@@ -504,6 +521,7 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
                     <Camera className="w-3.5 h-3.5 text-[#9e4c5b]" /> Crop / Upload
                   </label>
                 </div>
+                )}
 
                 <div className="flex items-center gap-2 flex-1 justify-end">
                   <button
@@ -517,6 +535,7 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
                   </button>
 
                   {/* Fully Functional More Options Dropdown */}
+                  {isEditMode && (
                   <div className="relative">
                     <button
                       type="button"
@@ -672,7 +691,9 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
                       </div>
                     )}
                   </div>
+                  )}
 
+                  {isEditMode && (
                   <button
                     onClick={() => onDeleteItem(currentItem.id)}
                     className="p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors cursor-pointer border border-transparent hover:border-red-200"
@@ -680,6 +701,7 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
+                  )}
                 </div>
               </div>
             </div>
