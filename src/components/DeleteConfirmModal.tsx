@@ -1,3 +1,4 @@
+import { DishImage } from './DishImage';
 import React from 'react';
 import { Trash2, AlertTriangle, X } from 'lucide-react';
 import { BakeryItem } from '../types';
@@ -50,10 +51,10 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
 
         {/* Dish Preview Card */}
         <div className="bg-[#faeaee]/60 border border-[#f2dbe0] rounded-xl p-3 flex items-center gap-3.5 mb-5">
-          <img
+          <DishImage
             src={item.image}
             alt={item.name}
-            referrerPolicy="no-referrer"
+            compact
             className="w-14 h-14 object-cover rounded-lg shrink-0 border border-white shadow-2xs bg-stone-100"
           />
           <div className="min-w-0 flex-1">

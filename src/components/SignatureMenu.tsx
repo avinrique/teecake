@@ -1,3 +1,4 @@
+import { DishImage } from './DishImage';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Sparkles,
@@ -82,6 +83,8 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
 
   // Editable Timer Interval state (in seconds, default 1.0s or saved in localStorage)
   const [timerSeconds, setTimerSeconds] = useState<number>(() => {
+    const published = typeof window !== 'undefined' && (window as any).__SERVER_APP_STATE__?.timerSeconds;
+    if (typeof published === 'number' && published >= 0.5 && published <= 60) return published;
     try {
       const saved = localStorage.getItem(STORAGE_TIMER_KEY);
       if (saved) {
@@ -96,6 +99,8 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
 
   // Fade speed transition mode ('slow' [1200ms], 'gentle' [800ms], 'cinematic' [1800ms])
   const [fadeMode, setFadeMode] = useState<'gentle' | 'slow' | 'cinematic'>(() => {
+    const published = typeof window !== 'undefined' && (window as any).__SERVER_APP_STATE__?.fadeMode;
+    if (published === 'gentle' || published === 'slow' || published === 'cinematic') return published;
     try {
       const saved = localStorage.getItem(STORAGE_FADE_SPEED_KEY);
       if (saved === 'gentle' || saved === 'slow' || saved === 'cinematic') return saved;
@@ -260,6 +265,9 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
       setPrevDish(currentDish);
       setCurrentDish(targetDish);
       setFadeKey((k) => k + 1);
+    } else if (currentDish !== targetDish) {
+      // Same dish, edited: show the new photo and text straight away.
+      setCurrentDish(targetDish);
     }
   }, [liveIndex, signatureDishes]);
 
@@ -662,29 +670,19 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
               
               {/* Layer 1: Outgoing Dish (sits in the back during cross-dissolve) */}
               {prevDish && (
-                <img
+                <DishImage
                   src={prevDish.image}
                   alt={prevDish.name}
-                  referrerPolicy="no-referrer"
                   className="absolute inset-0 w-full h-full object-cover"
                 />
               )}
 
               {/* Layer 2: Incoming Current Dish (slowly fading in over outgoing layer) */}
               {activeDish && (
-                <img
+                <DishImage
                   key={`sig-active-${activeDish.id}-${fadeKey}`}
                   src={activeDish.image}
                   alt={activeDish.name}
-                  referrerPolicy="no-referrer"
-                  onError={(e) => {
-                    if (!e.currentTarget.dataset.retried) {
-                      e.currentTarget.dataset.retried = 'true';
-                      e.currentTarget.src = activeDish.image && activeDish.image.startsWith('/uploads/')
-                        ? `${activeDish.image}?retry=1`
-                        : '/uploads/dish_item-1793425238012-ka1o_5ab4054267b4.jpg';
-                    }
-                  }}
                   style={{
                     '--fade-duration': `${fadeDurationMs}ms`,
                   } as React.CSSProperties}
@@ -1010,11 +1008,11 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
                           title={`Jump to #${idx + 1} ${item.name}`}
                         >
                           <div className="relative aspect-square rounded-lg overflow-hidden bg-stone-100 mb-1">
-                            <img
+                            <DishImage
                               src={item.image}
                               alt={item.name}
+                              compact
                               loading="lazy"
-                              referrerPolicy="no-referrer"
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                             />
                             <span className="absolute bottom-1 right-1 px-1.5 py-0.5 text-[9px] font-mono font-bold bg-black/70 text-white rounded">

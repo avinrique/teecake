@@ -77,7 +77,7 @@ const SITE_TEXT_KEYS: { key: keyof PageTexts; label: string; group: string }[] =
   { key: 'brandName', label: 'Brand Name', group: 'Header & Brand' },
   { key: 'brandSubtitle', label: 'Brand Subtitle / Est.', group: 'Header & Brand' },
   { key: 'heroEmblem', label: 'Hero Victorian Emblem Badge', group: 'Hero Section' },
-  { key: 'heroTitle', label: 'Hero Main Title', group: 'Hero Section' },
+  { key: 'heroHeading', label: 'Hero Main Title', group: 'Hero Section' },
   { key: 'heroSubheading', label: 'Hero Story & Subtitle', group: 'Hero Section' },
   { key: 'heroBadge1', label: 'Hero Feature Badge 1', group: 'Hero Section' },
   { key: 'heroBadge2', label: 'Hero Feature Badge 2', group: 'Hero Section' },
@@ -117,7 +117,7 @@ export const MasterStudioModal: React.FC<MasterStudioModalProps> = ({
   onUpdateContact,
 }) => {
   const [activeTab, setActiveTab] = useState<TabType>('texts');
-  const [selectedTextKey, setSelectedTextKey] = useState<keyof PageTexts>('heroTitle');
+  const [selectedTextKey, setSelectedTextKey] = useState<keyof PageTexts>('heroHeading');
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 

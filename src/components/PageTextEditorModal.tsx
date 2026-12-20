@@ -269,14 +269,9 @@ export const PageTextEditorModal: React.FC<PageTextEditorModalProps> = ({
       },
     ]);
 
-    // 3. Newcastle contact & hours (preserving custom uploaded Instagram QR code and socials)
+    // 3. Opening hours only: never replace the bakery's real address, phone or email
     setContactData((prev) => ({
       ...prev,
-      name: prev.name || 'TeeCake Creations',
-      address: '14 Grey Street',
-      cityStateZip: 'Newcastle upon Tyne, NE1 6EE, UK',
-      phone: '+44 (0) 191 234 5678',
-      email: prev.email || 'hello@teecake-creations.com',
       hours: [
         { days: 'Tuesday – Saturday', time: '8:00 AM – 5:00 PM', note: 'Fresh morning bakes out by 8:00 AM' },
         { days: 'Sunday', time: '9:00 AM – 4:00 PM', note: 'Sunday afternoon tea & fresh scones' },
@@ -294,7 +289,7 @@ export const PageTextEditorModal: React.FC<PageTextEditorModalProps> = ({
     setFormData((prev) => ({
       ...prev,
       heroEmblem: 'Tyneside’s Artisan Bakehouse & Tea Room',
-      heroTitle: 'Freshly Baked on the Banks of the Tyne',
+      heroHeading: 'Freshly Baked on the Banks of the Tyne',
       heroSubheading:
         'Warm morning sourdough, flaky butter pastries, and a proper brew. Baked fresh before dawn in the heart of Newcastle.',
       heroBadge1: 'British Farmhouse Butter & Stoneground Flour',
@@ -896,8 +891,8 @@ export const PageTextEditorModal: React.FC<PageTextEditorModalProps> = ({
                 </label>
                 <input
                   type="text"
-                  value={formData.heroTitle ?? ''}
-                  onChange={(e) => handleChange('heroTitle', e.target.value)}
+                  value={formData.heroHeading || formData.heroTitle || ''}
+                  onChange={(e) => handleChange('heroHeading', e.target.value)}
                   className="w-full px-3.5 py-2 text-sm bg-white border border-[#e0c2c8] rounded-lg focus:outline-hidden focus:ring-2 focus:ring-[#9e4c5b] text-stone-800 shadow-xs font-serif-display font-bold"
                 />
                 <InlineTypographyToolbar textKey="heroHeading" />

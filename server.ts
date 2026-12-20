@@ -13,11 +13,18 @@ export async function startServer(serverless = false) {
   const mongo = process.env.MONGODB_URI ? connectStorage(process.env.MONGODB_URI) : null;
   if (serverless && !mongo) throw new Error('MONGODB_URI is required on Vercel');
 
-  // Allow up to 50MB for high-resolution dish pictures and base64 images
-  app.use(express.json({ limit: "50mb" }));
-  app.use(express.urlencoded({ extended: true, limit: "50mb" }));
+  app.disable('x-powered-by');
 
   if (serverless || process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
+
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+    if (serverless || req.secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+    next();
+  });
 
   // Reject browser writes originating from a different site.
   app.use('/api', (req, res, next) => {
@@ -45,13 +52,17 @@ export async function startServer(serverless = false) {
   const attempts = new Map<string, { count: number; expires: number }>();
   const ttl = 12 * 60 * 60 * 1000;
   const cookieName = 'teecake_admin';
+  // Database sessions outlive a restart, so tie them to the current credentials:
+  // changing an admin email or password signs every existing session out.
+  const credentialVersion = crypto.createHash('sha256').update(JSON.stringify(configuredAdmins)).digest('hex');
+  const storedToken = (token: string) => token ? `${token}.${credentialVersion}` : '';
   function tokenFor(req: express.Request) {
     return (req.headers.cookie || '').split(';').map(part => part.trim())
       .find(part => part.startsWith(cookieName + '='))?.slice(cookieName.length + 1) || '';
   }
   async function sessionFor(req: express.Request) {
     const token = tokenFor(req);
-    if (mongo) return mongo.readSession(token);
+    if (mongo) return mongo.readSession(storedToken(token));
     const session = sessions.get(token);
     if (!session || session.expires <= Date.now()) {
       sessions.delete(token);
@@ -66,7 +77,7 @@ export async function startServer(serverless = false) {
       return res.json({ isAdmin: Boolean(session), email: session?.email || null });
     } catch (error) { next(error); }
   });
-  app.post('/api/auth/login', async (req, res, next) => {
+  app.post('/api/auth/login', express.json({ limit: '10kb' }), async (req, res, next) => {
     try {
       res.setHeader('Cache-Control', 'no-store');
       if (!adminsReady) return res.status(503).json({ error: 'Admin accounts have not been configured yet.' });
@@ -93,8 +104,8 @@ export async function startServer(serverless = false) {
       if (!admin) return res.status(401).json({ error: 'Incorrect email or password.' });
       const token = crypto.randomBytes(32).toString('hex');
       if (mongo) {
-        await mongo.deleteSession(tokenFor(req));
-        await mongo.saveSession(token, admin.email, now + ttl);
+        await mongo.deleteSession(storedToken(tokenFor(req)));
+        await mongo.saveSession(storedToken(token), admin.email, now + ttl);
       } else {
         for (const [key, session] of sessions) if (session.expires <= now) sessions.delete(key);
         sessions.delete(tokenFor(req));
@@ -106,7 +117,7 @@ export async function startServer(serverless = false) {
   });
   app.post('/api/auth/logout', async (req, res, next) => {
     try {
-      if (mongo) await mongo.deleteSession(tokenFor(req));
+      if (mongo) await mongo.deleteSession(storedToken(tokenFor(req)));
       else sessions.delete(tokenFor(req));
       res.clearCookie(cookieName, { httpOnly: true, sameSite: 'strict', secure: serverless || req.secure, path: '/' });
       return res.json({ success: true });
@@ -119,6 +130,9 @@ export async function startServer(serverless = false) {
       next();
     } catch (error) { next(error); }
   });
+
+  // Large bodies (dish photos) are only read after the admin check above.
+  app.use('/api', express.json({ limit: '50mb' }));
 
   // Determine production vs development mode early
   const distPath = path.join(process.cwd(), "dist");
@@ -158,7 +172,7 @@ export async function startServer(serverless = false) {
         const bytes = await mongo.readImage(requestedFile);
         if (!bytes) return next();
         res.setHeader('X-Content-Type-Options', 'nosniff');
-        res.setHeader('Cache-Control', 'public, max-age=300');
+        res.setHeader('Cache-Control', 'public, max-age=604800');
         return res.type(path.extname(requestedFile)).send(Buffer.from(bytes));
       }
 
@@ -171,10 +185,8 @@ export async function startServer(serverless = false) {
           }
           res.type(path.extname(requestedFile));
           res.setHeader('X-Content-Type-Options', 'nosniff');
-          res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-          res.setHeader("Pragma", "no-cache");
-          res.setHeader("Expires", "0");
-          return res.sendFile(full);
+          // Uploads are never rewritten in place: a new photo always gets a new name.
+          return res.sendFile(full, { maxAge: '7d' });
         }
       }
       // If not directly found by exact filename, check self-healing fallback
@@ -368,6 +380,21 @@ export async function startServer(serverless = false) {
     const backup = Object.keys(previous).length ? previous : state;
     atomicWrite(path.join(dataDir, 'shared-app-state.backup.json'), JSON.stringify(backup, null, 2));
     atomicWrite(dataFilePath, JSON.stringify(state, null, 2));
+  }
+
+  function contentSecurityPolicy(nonce: string) {
+    return [
+      "default-src 'self'",
+      `script-src 'self' 'nonce-${nonce}'`,
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com",
+      "img-src 'self' data: blob: https:",
+      "connect-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'self'",
+    ].join('; ');
   }
 
   function stateScript(state: any) {
@@ -579,6 +606,9 @@ export async function startServer(serverless = false) {
           html = html.replace('</head>', `  ${script}\n</head>`);
         }
       }
+      const nonce = crypto.randomBytes(16).toString('base64');
+      html = html.replace('<script id="server-app-state">', () => `<script id="server-app-state" nonce="${nonce}">`);
+      res.setHeader('Content-Security-Policy', contentSecurityPolicy(nonce));
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
       return res.send(html);
@@ -588,7 +618,17 @@ export async function startServer(serverless = false) {
     }
   }
 
+  // Never send stack traces or file paths to the browser.
+  const handleError: express.ErrorRequestHandler = (error, _req, res, next) => {
+    if (res.headersSent) return next(error);
+    const status = Number(error?.status) >= 400 && Number(error?.status) < 500 ? Number(error.status) : 500;
+    if (status === 500) console.error('Request failed:', error);
+    res.status(status).json({ error: status === 413 ? 'That upload is too large.' : status === 500 ? 'Something went wrong.' : 'Invalid request.' });
+  };
+  app.use('/api', (_req, res, next) => _req.path === '/teecake' ? next() : res.status(404).json({ error: 'Not found' }));
+
   if (serverless) {
+    app.use(handleError);
     app.get(["/", "/index.html", "/admin", "/api/teecake"], (_req, res) => serveInjectedIndexHtml(path.join(distPath, "index.html"), res));
     return app;
   }
@@ -643,6 +683,8 @@ export async function startServer(serverless = false) {
       app.get("*", (_req, res) => serveInjectedIndexHtml(path.join(distPath, "index.html"), res));
     }
   }
+
+  app.use(handleError);
 
   // Determine port: In AI Studio / Cloud Run, Nginx reverse-proxies port 8080 to internal port 3000.
   // Determine port:

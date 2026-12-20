@@ -76,6 +76,8 @@ const STORAGE_KEY_SECTIONS = 'teecake_page_sections_v21';
 
 export default function App() {
   const { isAdmin, isEditMode } = useEditMode();
+  const isEditModeRef = useRef(isEditMode);
+  isEditModeRef.current = isEditMode;
   // Clear any stale legacy cache keys from earlier sessions so updated dishes load immediately
   useEffect(() => {
     const legacyKeys = [
@@ -105,6 +107,7 @@ export default function App() {
   // Dirty tracking ref so fresh server state is never overwritten by unedited client mount
   const hasUserEditedRef = useRef<boolean>(false);
   const [editRevision, setEditRevision] = useState<number>(0);
+  const [isHydrated, setIsHydrated] = useState<boolean>(false);
   const markUserEdited = useCallback(() => {
     hasUserEditedRef.current = true;
     setEditRevision((r) => r + 1);
@@ -256,7 +259,7 @@ export default function App() {
   // Quotes state
   const [quotes, setQuotes] = useState<BakingQuote[]>(() => {
     const srv = typeof window !== 'undefined' && (window as any).__SERVER_APP_STATE__?.quotes;
-    if (Array.isArray(srv) && srv.length > 0) return srv;
+    if (Array.isArray(srv)) return srv;
     try {
       const saved = localStorage.getItem(STORAGE_KEY_QUOTES);
       if (saved) return JSON.parse(saved);
@@ -453,7 +456,8 @@ export default function App() {
           };
         });
       } else {
-        setSecondsRemaining(count);
+        // Only the admin controls show the countdown; skip a full re-render every second for visitors.
+        if (isEditModeRef.current) setSecondsRemaining(count);
       }
     }, 1000);
 
@@ -546,8 +550,9 @@ export default function App() {
 
   // Custom Logo Url state
   const [customLogoUrl, setCustomLogoUrl] = useState<string | null>(() => {
-    const srv = typeof window !== 'undefined' && (window as any).__SERVER_APP_STATE__?.customLogoUrl;
-    if (srv && typeof srv === 'string') return srv;
+    const srv = typeof window !== 'undefined' ? (window as any).__SERVER_APP_STATE__?.customLogoUrl : undefined;
+    // null is a deliberate choice: the owner removed the logo.
+    if (srv === null || (srv && typeof srv === 'string')) return srv;
     try {
       return localStorage.getItem(STORAGE_KEY_LOGO) || '/uploads/logo_b8t0adwr.jpg';
     } catch (e) {
@@ -720,7 +725,8 @@ export default function App() {
           getIndexedDBValue<PageSection[]>('page_sections'),
         ]);
 
-        if (!isMounted) return;
+        // Never overwrite an edit made while this was loading.
+        if (!isMounted || hasUserEditedRef.current) return;
 
         // 1. Authoritative Server Items (Faithfully adopt server creations without overriding or resurrecting deleted items)
         let resolvedItems: BakeryItem[] | null = null;
@@ -744,23 +750,18 @@ export default function App() {
           resolvedItems = INITIAL_25_BAKERY_ITEMS;
         }
 
-        // Self-healing: Check for any local IndexedDB image backups only if a dish image is missing
-        let itemsWereRestored = false;
-        for (let i = 0; i < resolvedItems.length; i++) {
-          const item = resolvedItems[i];
-          let missingImage = !item?.image || item.image.trim() === '';
-          if (item?.image?.startsWith('/uploads/')) {
+        // Self-healing: if this device still holds a local copy of a photo the server lost, use it.
+        // Only devices that uploaded photos have copies, so ordinary visitors make no extra requests.
+        resolvedItems = await Promise.all(resolvedItems.map(async (item) => {
+          const backup = item?.id ? await getDishImageBackup(item.id) : null;
+          if (!backup?.startsWith('data:image/')) return item;
+          let missingImage = !item.image?.trim();
+          if (item.image?.startsWith('/uploads/')) {
             try { missingImage = (await fetch(item.image, { method: 'HEAD', cache: 'no-store' })).status === 404; } catch {}
           }
-          if (item && item.id && missingImage) {
-            const backup = await getDishImageBackup(item.id);
-            if (backup && (backup.startsWith('data:image/') || backup.startsWith('/uploads/') || backup.startsWith('http'))) {
-              item.image = backup;
-              itemsWereRestored = true;
-
-            }
-          }
-        }
+          return missingImage ? { ...item, image: backup } : item;
+        }));
+        if (!isMounted || hasUserEditedRef.current) return;
 
         setItems([...resolvedItems]);
         safeSaveItemsToLocalStorage(STORAGE_KEY_ITEMS, resolvedItems);
@@ -826,13 +827,15 @@ export default function App() {
         safeSetLocalStorage(STORAGE_KEY_BACKDROP, JSON.stringify(resolvedBackdrop));
 
         // 5. Consolidate Custom Logo
-        const resolvedLogo = serverData?.customLogoUrl ?? idbLogo ?? '/uploads/logo_b8t0adwr.jpg';
+        const resolvedLogo = serverData && serverData.customLogoUrl !== undefined
+          ? serverData.customLogoUrl
+          : idbLogo ?? '/uploads/logo_b8t0adwr.jpg';
         setCustomLogoUrl(resolvedLogo);
-        safeSetLocalStorage(STORAGE_KEY_LOGO, resolvedLogo);
+        if (resolvedLogo) safeSetLocalStorage(STORAGE_KEY_LOGO, resolvedLogo);
         setIndexedDBValue('custom_logo', resolvedLogo);
 
         // 6. Consolidate Baking Quotes
-        const resolvedQuotes = (Array.isArray(serverData?.quotes) && serverData.quotes.length > 0)
+        const resolvedQuotes = Array.isArray(serverData?.quotes)
           ? serverData.quotes
           : (Array.isArray(idbQuotes) && idbQuotes.length > 0)
           ? idbQuotes
@@ -882,6 +885,7 @@ export default function App() {
         setTimeout(() => {
           if (isMounted) {
             isIdbHydrated.current = true;
+            setIsHydrated(true);
           }
         }, 100);
       }
@@ -896,13 +900,23 @@ export default function App() {
 
   const typographyConfigKey = JSON.stringify(typographySettings);
 
+  // Text formatting lives in its own context, so notice its changes here and save them too.
+  const savedTypographyKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (!isHydrated) return;
+    if (savedTypographyKey.current !== null && savedTypographyKey.current !== typographyConfigKey && isAdmin) {
+      markUserEdited();
+    }
+    savedTypographyKey.current = typographyConfigKey;
+  }, [isHydrated, typographyConfigKey, isAdmin, markUserEdited]);
+
   const latestSync = useRef(syncAllToServer);
   latestSync.current = syncAllToServer;
 
   // Continuous Auto-Persistence: Debounced save to server disk whenever ANY content,
   // images, backdrop configuration, typography, text glow, logo, quotes, categories, or contact details change!
   useEffect(() => {
-    if (!isAdmin || !isIdbHydrated.current || editRevision === 0) return;
+    if (!isAdmin || !isHydrated || editRevision === 0) return;
 
     setIsSaving(true);
     const debounceTimer = setTimeout(async () => {
@@ -920,7 +934,7 @@ export default function App() {
     return () => clearTimeout(debounceTimer);
   }, [
     editRevision,
-    typographyConfigKey,
+    isHydrated,
     isAdmin,
   ]);
 
@@ -1258,8 +1272,8 @@ export default function App() {
     setConfirmDialog({
       isOpen: true,
       title: 'Restore Default Creations?',
-      message: 'Restore all 27 artisan creations (5 Signature Dishes + 22 Gallery Creations)?\n\nThis will re-synchronize the complete patisserie catalog.',
-      confirmLabel: 'Restore 27 Creations',
+      message: `Replace the current dishes with the original ${INITIAL_25_BAKERY_ITEMS.length} creations?`,
+      confirmLabel: 'Restore Original Dishes',
       cancelLabel: 'Cancel',
       variant: 'warning',
       onConfirm: () => {
@@ -1268,6 +1282,7 @@ export default function App() {
         } catch (e) {
           console.warn('Failed to clear deleted items list:', e);
         }
+        markUserEdited();
         setItems(INITIAL_25_BAKERY_ITEMS);
         setCurrentGalleryIndex(0);
       },
@@ -1286,6 +1301,7 @@ export default function App() {
       return;
     }
 
+    markUserEdited();
     setItems((prev) => {
       const next = [...prev];
       const temp = next[indexA];
@@ -1304,6 +1320,7 @@ export default function App() {
   // Swap any two items directly by their unique IDs
   const handleSwapItemsById = (idA: string, idB: string) => {
     if (!idA || !idB || idA === idB) return;
+    markUserEdited();
     setItems((prev) => {
       const idxA = prev.findIndex((i) => i.id === idA);
       const idxB = prev.findIndex((i) => i.id === idB);
@@ -1318,6 +1335,7 @@ export default function App() {
 
   // Move an item to a specific position index among all items
   const handleMoveItemToPosition = (id: string, targetOrderIndex: number) => {
+    markUserEdited();
     setItems((prev) => {
       const curIdx = prev.findIndex((i) => i.id === id);
       if (curIdx < 0) return prev;
@@ -1332,6 +1350,7 @@ export default function App() {
 
   // Move a signature item to a specific slot within the signature dishes list
   const handleMoveSignatureToPosition = (id: string, targetSlot: number) => {
+    markUserEdited();
     setItems((prev) => {
       const sigList = prev.filter((i) => i.featured || i.dishType === 'signature' || i.dishType === 'both');
       const curSigIdx = sigList.findIndex((i) => i.id === id);
@@ -1668,6 +1687,7 @@ export default function App() {
                     photoCount={items.length}
                     signatureCount={items.filter((i) => i.featured || i.dishType === 'signature' || i.dishType === 'both').length}
                     galleryCount={items.filter((i) => i.inGallery || i.dishType === 'gallery' || i.dishType === 'both').length}
+                    visibleSectionIds={sections.filter((s) => s.visible).map((s) => s.id)}
                     onOpenPageTextModal={() => setIsPageTextModalOpen(true)}
                   />
                 );
@@ -1757,7 +1777,10 @@ export default function App() {
                     onUpdateQuote={handleUpdateQuote}
                     onDeleteQuote={handleDeleteQuote}
                     styleSettings={quoteStyleSettings}
-                    onUpdateStyleSettings={setQuoteStyleSettings}
+                    onUpdateStyleSettings={(next) => {
+                      markUserEdited();
+                      setQuoteStyleSettings(next);
+                    }}
                   />
                 );
                 break;
@@ -1776,6 +1799,7 @@ export default function App() {
                   <CustomSection
                     section={sec}
                     onEditSection={() => setIsManageSectionsModalOpen(true)}
+                    onUpdateSection={handleUpdateSection}
                   />
                 );
                 break;

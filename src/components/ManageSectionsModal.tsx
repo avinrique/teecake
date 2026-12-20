@@ -143,7 +143,7 @@ export const ManageSectionsModal: React.FC<ManageSectionsModalProps> = ({
         setNewBadge('Accolades & Love');
         setNewHeading('What Our Connoisseurs Say');
         setNewSubheading('Loved by pastry enthusiasts and travelers from around the world.');
-        setNewBody('“The finest croissant and floral teacakes west of Paris. Stepping inside TeeCake Creations is an escape into calm, golden sweetness.” — San Francisco Chronicle & Gourmet Traveler');
+        setNewBody('Replace this text with a real review from one of your customers, with their permission.');
         setNewImageUrl('https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=1000&auto=format&fit=crop');
         setNewCtaText('See Location & Hours');
         setNewCtaLink('#location-hours');

@@ -144,3 +144,15 @@ test('site saves extract inline images from nested settings', () => fixture(asyn
   assert.equal(image.status, 200);
   assert.equal(Buffer.from(await image.arrayBuffer()).toString('base64'), 'iVBORw0KGgo=');
 }));
+test('responses carry security headers and errors never leak internals', () => fixture(async ({ request }) => {
+  await post(request, '/api/app-data', { items: [] });
+  const page = await request('/', undefined, 'GET', false);
+  const nonce = page.headers['content-security-policy'].match(/'nonce-([^']+)'/)[1];
+  assert.ok((await page.text()).includes(`<script id="server-app-state" nonce="${nonce}">`));
+  assert.equal(page.headers['x-content-type-options'], 'nosniff');
+  assert.equal(page.headers['x-powered-by'], undefined);
+  const huge = await request('/api/auth/login', { email: 'x'.repeat(20000), password: 'x' }, 'POST', false);
+  assert.equal(huge.status, 413);
+  assert.ok(!(await huge.text()).includes('node_modules'));
+  assert.equal((await request('/api/nope')).status, 404);
+}));

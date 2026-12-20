@@ -1,3 +1,4 @@
+import { DishImage } from './DishImage';
 import React, { useState } from 'react';
 import {
   Sparkles,
@@ -430,7 +431,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
               </button>
 
               {/* Dynamic Categories Pills (including Savory, Assorted Combo, and Custom Filters) */}
-              {categories.map((cat) => {
+              {categories.filter((cat) => isEditMode || getCategoryCount(cat) > 0).map((cat) => {
                 const count = getCategoryCount(cat);
                 const isSelected = selectedCategory === cat;
                 const isInlineEditing = isEditMode && inlineEditingCat === cat;
@@ -700,29 +701,13 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                         }}
                         className={`relative aspect-4/3 ${isPickerOpen ? 'overflow-visible' : 'overflow-hidden'} bg-stone-100`}
                       >
-                        <img
+                        <DishImage
                           src={item.image}
                           alt={item.name}
                           loading="lazy"
-                          referrerPolicy="no-referrer"
-                          onError={(e) => {
-                            if (!e.currentTarget.dataset.retried) {
-                              e.currentTarget.dataset.retried = 'true';
-                              // Self-heal with timestamp or valid guaranteed pastry photo
-                              e.currentTarget.src = item.image && item.image.startsWith('/uploads/')
-                                ? `${item.image}?retry=1`
-                                : '/uploads/dish_item-1793425238012-ka1o_5ab4054267b4.jpg';
-                            }
-                          }}
                           className="w-full h-full object-cover rounded-t-2xl group-hover:scale-105 transition-transform duration-500 cursor-pointer"
                           onClick={() => onOpenLightbox(originalIndex >= 0 ? originalIndex : 0)}
                         />
-                        {!isEditMode && !item.image && (
-                          <div className="absolute inset-0 bg-[#fbf5f7] flex flex-col items-center justify-center p-4 text-center overflow-hidden z-10">
-                            <Camera className="w-8 h-8 text-[#9e4c5b]/70 mb-1" />
-                            <span className="text-xs font-bold text-[#5c2430]">Photo coming soon</span>
-                          </div>
-                        )}
                         {isEditMode && (
                         <label
                           style={{ display: item.image ? 'none' : 'flex' }}
@@ -898,7 +883,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                           onClick={() => onOpenLightbox(originalIndex >= 0 ? originalIndex : 0)}
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white/90 text-[#5e2632] text-xs font-semibold hover:bg-white transition-colors cursor-pointer"
                         >
-                          <Eye className="w-3.5 h-3.5 text-[#9e4c5b]" /> Inspect
+                          <Eye className="w-3.5 h-3.5 text-[#9e4c5b]" /> View
                         </button>
 
                         {isEditMode && (

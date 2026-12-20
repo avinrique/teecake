@@ -68,6 +68,15 @@ export const BrandEditorModal: React.FC<BrandEditorModalProps> = ({
   const subSizeStep = subFormat.fontSizeStep ?? 0;
   const subContrast = Boolean(subFormat.enhanceContrast);
 
+  // Start from the live values each time, so saving cannot restore outdated ones.
+  React.useEffect(() => {
+    if (!isOpen) return;
+    setNameInput(brandName || 'TeeCake');
+    setSubInput(brandSubtitle || 'CREATIONS');
+    setLogoSize(brandLogoSize || 'md');
+    setLogoPreview(customLogoUrl);
+  }, [isOpen, brandName, brandSubtitle, brandLogoSize, customLogoUrl]);
+
   if (!isOpen) return null;
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {

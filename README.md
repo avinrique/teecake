@@ -18,7 +18,7 @@ An artisanal bakery portfolio and digital showcase inspired by 19th-century Vict
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (version 20.10.0 or higher)
+- [Node.js](https://nodejs.org/) (version 20.19.0 or higher)
 - [npm](https://www.npmjs.com/) (version 9 or higher)
 
 ### Installation

@@ -1,3 +1,4 @@
+import { DishImage } from './DishImage';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
@@ -181,7 +182,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
       <div className="flex items-center justify-between px-4 py-3 bg-stone-950/80 border-b border-white/10 z-20">
         <div className="flex items-center gap-3">
           <span className="text-xs font-semibold uppercase tracking-widest text-[#f0afbd] flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" /> Lightbox Inspector
+            <Sparkles className="w-3.5 h-3.5" /> Dish Details
           </span>
           <span className="text-xs text-white/60 font-mono">
             {currentIndex + 1} of {items.length}
@@ -407,12 +408,12 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
       </div>
 
       {/* Main Showcase & Inspector Area */}
-      <div className="flex-1 relative flex flex-col md:flex-row items-center justify-center overflow-hidden p-3 md:p-6 gap-6">
+      <div className="flex-1 relative flex flex-col md:flex-row items-center justify-start md:justify-center overflow-y-auto md:overflow-hidden p-3 md:p-6 gap-4 md:gap-6">
         
         {/* Previous Button */}
         <button
           onClick={handlePrev}
-          className="absolute left-3 md:left-6 z-30 p-3 text-white/80 hover:text-white bg-black/50 hover:bg-black/80 rounded-full backdrop-blur-xs transition-transform hover:scale-110 cursor-pointer shadow-lg"
+          className="absolute left-3 md:left-6 top-[calc(21vh+0.75rem)] -translate-y-1/2 md:top-auto md:translate-y-0 z-30 p-3 text-white/80 hover:text-white bg-black/50 hover:bg-black/80 rounded-full backdrop-blur-xs transition-transform hover:scale-110 cursor-pointer shadow-lg"
           title="Previous Dish (Left Arrow)"
         >
           <ChevronLeft className="w-6 h-6" />
@@ -421,27 +422,18 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
         {/* Next Button */}
         <button
           onClick={handleNext}
-          className="absolute right-3 md:right-6 z-30 p-3 text-white/80 hover:text-white bg-black/50 hover:bg-black/80 rounded-full backdrop-blur-xs transition-transform hover:scale-110 cursor-pointer shadow-lg"
+          className="absolute right-3 md:right-6 top-[calc(21vh+0.75rem)] -translate-y-1/2 md:top-auto md:translate-y-0 z-30 p-3 text-white/80 hover:text-white bg-black/50 hover:bg-black/80 rounded-full backdrop-blur-xs transition-transform hover:scale-110 cursor-pointer shadow-lg"
           title="Next Dish (Right Arrow)"
         >
           <ChevronRight className="w-6 h-6" />
         </button>
 
         {/* Center Stage: Photo */}
-        <div className="relative flex-1 max-w-3xl h-full flex items-center justify-center overflow-hidden">
-          <img
+        <div className="relative w-full flex-none h-[42vh] md:w-auto md:flex-1 max-w-3xl md:h-full flex items-center justify-center overflow-hidden">
+          <DishImage
             src={currentItem.image}
             alt={currentItem.name}
-            referrerPolicy="no-referrer"
-            onError={(e) => {
-              if (!e.currentTarget.dataset.retried) {
-                e.currentTarget.dataset.retried = 'true';
-                e.currentTarget.src = currentItem.image && currentItem.image.startsWith('/uploads/')
-                  ? `${currentItem.image}?retry=1`
-                  : '/uploads/dish_item-1793425238012-ka1o_5ab4054267b4.jpg';
-              }
-            }}
-            className={`max-h-[65vh] max-w-full object-contain rounded-xl shadow-2xl transition-transform duration-300 ${
+            className={`max-h-full md:max-h-[65vh] max-w-full object-contain rounded-xl shadow-2xl transition-transform duration-300 ${
               isZoomed ? 'scale-135 cursor-zoom-out' : 'scale-100 cursor-zoom-in'
             }`}
             onClick={() => setIsZoomed(!isZoomed)}
@@ -460,7 +452,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
         </div>
 
         {/* Right / Side Panel: Dish Details & Full Text Editing Option */}
-        <div className="w-full md:w-96 max-h-[65vh] overflow-y-auto bg-stone-900/90 border border-white/15 rounded-xl p-5 text-white/90 backdrop-blur-md shadow-2xl flex flex-col justify-between">
+        <div className="w-full md:w-96 shrink-0 md:shrink md:max-h-[65vh] md:overflow-y-auto bg-stone-900/90 border border-white/15 rounded-xl p-5 text-white/90 backdrop-blur-md shadow-2xl flex flex-col justify-between">
           {isEditMode && isEditingText ? (
             /* Live Edit Form inside Lightbox */
             <div className="space-y-4">
@@ -792,10 +784,10 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
                   }`}
                   title={`${idx + 1}. ${item.name}`}
                 >
-                  <img
+                  <DishImage
                     src={item.image}
                     alt={item.name}
-                    referrerPolicy="no-referrer"
+                    compact
                     className="w-full h-full object-cover"
                   />
                   <span className="absolute bottom-0 right-0 bg-black/70 text-[9px] font-mono text-white/90 px-1 rounded-tl">

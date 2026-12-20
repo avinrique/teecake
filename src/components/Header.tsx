@@ -260,7 +260,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           <a
-            href={`tel:${contact.phone.replace(/[^0-9]/g, '')}`}
+            href={`tel:${contact.phone.replace(/[^0-9+]/g, '')}`}
             className="hidden md:inline-flex items-center gap-1 hover:text-[#9e4c5b] transition-colors"
           >
             <Phone className="w-3 h-3 text-[#c99750]" /> {contact.phone}
@@ -1180,7 +1180,7 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 <Share2 className="w-4 h-4 text-[#9e4c5b]" />
-                <span>Share with Friends (Live Synced)</span>
+                <span>Share with Friends</span>
               </button>
             )}
 

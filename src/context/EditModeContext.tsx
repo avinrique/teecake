@@ -54,10 +54,10 @@ export const EditModeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const handler = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
       if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'e') {
+      // Visitors keep the browser's own shortcut; admins sign in at /admin.
+      if (isAdmin && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'e') {
         event.preventDefault();
-        if (isAdmin) setEditing(value => !value);
-        else setShowLogin(true);
+        setEditing(value => !value);
       }
     };
     window.addEventListener('keydown', handler);

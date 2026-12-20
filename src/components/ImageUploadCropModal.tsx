@@ -589,7 +589,7 @@ export const ImageUploadCropModal: React.FC<ImageUploadCropModalProps> = ({
           }
         } else {
           setName('');
-          setCategory('Cakes & TeaCakes');
+          setCategory(categories[0] || DEFAULT_CATEGORIES[0]);
           setSection('gallery');
           setDescription('');
           setIngredientsText('');
@@ -711,7 +711,8 @@ export const ImageUploadCropModal: React.FC<ImageUploadCropModalProps> = ({
 
     const resolvedName = name.trim() || editItem?.name?.trim() || (mode === 'add' ? 'Artisan Creation' : 'Bakery Creation');
 
-    let finalImage = imageSrc || editItem?.image || ARTISAN_PRESET_PHOTOS[0].url;
+    // No photo yet stays empty (shown as "Photo coming soon"), never a stock picture of another cake.
+    let finalImage = imageSrc || editItem?.image || '';
 
     // If user framed or adjusted the photo in Crop mode, render high-res export canvas
     const hasAdjustments = zoom !== 1 || pan.x !== 0 || pan.y !== 0 || rotation !== 0 || aspectRatio !== '1:1';

@@ -189,7 +189,7 @@ export const InstagramQrCard: React.FC<InstagramQrCardProps> = ({
             </div>
 
             {/* Custom / Auto indicator badge */}
-            <div className="mt-1.5 text-center">
+            {onUpdateContact && <div className="mt-1.5 text-center">
               {isCustomUploaded ? (
                 <span className="inline-block text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-medium border border-emerald-200">
                   Custom QR Image
@@ -199,7 +199,7 @@ export const InstagramQrCard: React.FC<InstagramQrCardProps> = ({
                   Live Dynamic QR
                 </span>
               )}
-            </div>
+            </div>}
           </div>
 
           {/* Details & Actions */}

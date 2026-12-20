@@ -211,13 +211,14 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           title="TeeCake Creations - Return to Home"
         >
           <div className="flex items-center gap-1.5">
-            {isEditable && onUpdateBrandName ? (
+            {/* EditableText shows its edit controls to admins only, and applies the saved styling for everyone */}
+            {onUpdateBrandName ? (
               <EditableText
                 value={displayName}
                 onSave={onUpdateBrandName}
                 textKey="brandName"
                 label="Bakery Brand Name"
-                as="h1"
+                as="span"
                 defaultWeight="bold"
                 defaultAlign="left"
                 className="font-serif-display text-2xl sm:text-[1.75rem] font-bold tracking-tight text-[#5a2732] leading-none whitespace-nowrap cursor-pointer hover:text-[#9e4c5b] transition-colors"
@@ -252,7 +253,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           </div>
 
           <div className="mt-1">
-            {isEditable && onUpdateBrandSubtitle ? (
+            {onUpdateBrandSubtitle ? (
               <EditableText
                 value={displaySubtitle}
                 onSave={onUpdateBrandSubtitle}

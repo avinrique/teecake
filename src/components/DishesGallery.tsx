@@ -1,3 +1,4 @@
+import { DishImage } from './DishImage';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Images,
@@ -215,11 +216,11 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
                     className="cursor-pointer"
                   >
                     <div className="relative aspect-square rounded-lg overflow-hidden bg-stone-100 mb-1">
-                      <img
+                      <DishImage
                         src={item.image}
                         alt={item.name}
+                        compact
                         loading="lazy"
-                        referrerPolicy="no-referrer"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                       />
                       {isEditMode && (
@@ -316,18 +317,9 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
             
             {/* Left/Main Showcase Photo (7 cols) */}
             <div className="lg:col-span-7 relative min-h-[360px] md:min-h-[480px] bg-stone-900 flex items-center justify-center overflow-hidden">
-              <img
+              <DishImage
                 src={currentItem.image}
                 alt={currentItem.name}
-                referrerPolicy="no-referrer"
-                onError={(e) => {
-                  if (!e.currentTarget.dataset.retried) {
-                    e.currentTarget.dataset.retried = 'true';
-                    e.currentTarget.src = currentItem.image && currentItem.image.startsWith('/uploads/')
-                      ? `${currentItem.image}?retry=1`
-                      : '/uploads/dish_item-1793425238012-ka1o_5ab4054267b4.jpg';
-                  }
-                }}
                 className="w-full h-full max-h-[550px] object-cover transition-transform duration-700 ease-out"
               />
 
@@ -531,7 +523,7 @@ export const DishesGallery: React.FC<DishesGalleryProps> = ({
                     }}
                     className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#9e4c5b] hover:bg-[#853c49] text-white text-xs font-semibold rounded-xl transition-all shadow-sm cursor-pointer"
                   >
-                    <Maximize2 className="w-3.5 h-3.5" /> Inspect Lightbox
+                    <Maximize2 className="w-3.5 h-3.5" /> View Larger
                   </button>
 
                   {/* Fully Functional More Options Dropdown */}

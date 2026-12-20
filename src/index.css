@@ -47,6 +47,14 @@
 
 html {
   scroll-behavior: smooth;
+  /* Keep section headings clear of the sticky header when jumping to them. */
+  scroll-padding-top: 11rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 /* View-Only Mode: Completely hide all edit options, pencils, admin bars, and modal triggers */

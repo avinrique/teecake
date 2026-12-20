@@ -12,6 +12,7 @@ interface HeroBannerProps {
   photoCount: number;
   signatureCount?: number;
   galleryCount?: number;
+  visibleSectionIds: string[];
   onOpenPageTextModal?: () => void;
 }
 
@@ -23,6 +24,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   photoCount,
   signatureCount = 5,
   galleryCount = 20,
+  visibleSectionIds,
   onOpenPageTextModal,
 }) => {
   const { isEditMode } = useEditMode();
@@ -125,24 +127,24 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
           {/* CTA Buttons */}
           <div className="flex flex-wrap items-center justify-center gap-3.5">
-            <a
+            {visibleSectionIds.includes('signature-menu') && <a
               href="#signature-menu"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#9e4c5b] hover:bg-[#853c49] text-white font-semibold text-sm tracking-wide transition-all shadow-md hover:shadow-xl cursor-pointer"
             >
               <Utensils className="w-4 h-4" /> Signature Dishes ({signatureCount})
-            </a>
-            <a
+            </a>}
+            {visibleSectionIds.includes('dishes-gallery') && <a
               href="#dishes-gallery"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/90 hover:bg-white text-[#5e2632] border border-[#e4b3bc] font-semibold text-sm tracking-wide transition-all shadow-sm hover:shadow-md cursor-pointer backdrop-blur-xs"
             >
               <Images className="w-4 h-4 text-[#9e4c5b]" /> Dishes Gallery ({galleryCount})
-            </a>
-            <a
+            </a>}
+            {visibleSectionIds.includes('all-dishes') && <a
               href="#all-dishes"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#faeaee] hover:bg-[#f5d9e0] text-[#7a3242] border border-[#e8c0c8] font-semibold text-sm tracking-wide transition-all shadow-sm hover:shadow-md cursor-pointer backdrop-blur-xs"
             >
               <Grid className="w-4 h-4 text-[#9e4c5b]" /> View All {photoCount} Creations
-            </a>
+            </a>}
           </div>
         </div>
       </div>

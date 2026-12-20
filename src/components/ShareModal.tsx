@@ -27,7 +27,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 
   if (!isOpen) return null;
 
-  const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}?mode=view` : '';
+  const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/?mode=view` : '';
 
   const handleCopy = async () => {
     try {
@@ -74,10 +74,10 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           </div>
           <div>
             <h2 className="text-xl font-bold text-[#541e2a] font-serif-display leading-tight">
-              Share with Friends & Visitors
+              Share with Friends
             </h2>
             <p className="text-xs text-[#85545e] mt-0.5">
-              Public Live Preview link for anyone to view without logging in
+              Send our bakes to someone who would love them
             </p>
           </div>
         </div>
@@ -85,7 +85,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
         {/* Share Link Box */}
         <div className="mb-5 space-y-1.5">
           <label className="text-xs font-bold text-[#541e2a] block">
-            Public View Link (Send This Link to Friends):
+            Link to this website:
           </label>
           <div className="flex items-center gap-2">
             <input
@@ -103,12 +103,12 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             </button>
           </div>
           <p className="text-[11px] text-stone-500">
-            Anyone who opens this link can view all your {itemsCount} creations and custom wallpapers in any browser.
+            Anyone with this link can browse all {itemsCount} creations.
           </p>
         </div>
 
-        {/* Status Card */}
-        <div className="p-3.5 rounded-2xl bg-gradient-to-r from-[#fef5f7] to-[#fff8f5] border border-[#ebd0d6] mb-5 space-y-2">
+        {/* Status Card (admin only) */}
+        {isAdmin && <div className="p-3.5 rounded-2xl bg-gradient-to-r from-[#fef5f7] to-[#fff8f5] border border-[#ebd0d6] mb-5 space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -122,12 +122,12 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             </span>
           </div>
 
-          {lastSyncedTime && (
+          {isAdmin && lastSyncedTime && (
             <p className="text-[10px] text-[#915f69]">
               Last disk snapshot: {lastSyncedTime}
             </p>
           )}
-        </div>
+        </div>}
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-[#ebd0d6]">
@@ -148,7 +148,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:text-stone-900 hover:bg-stone-100 flex items-center justify-center gap-1.5 transition-all cursor-pointer text-center"
           >
             <ExternalLink className="w-3.5 h-3.5" />
-            <span>Open Public App</span>
+            <span>Open Website</span>
           </a>
         </div>
       </div>

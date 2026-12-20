@@ -19,6 +19,11 @@ export const UploadLogoModal: React.FC<UploadLogoModalProps> = ({
   const [logoPreview, setLogoPreview] = useState<string | null>(currentLogoUrl);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Start from the live logo each time, not the one present when the page loaded.
+  React.useEffect(() => {
+    if (isOpen) setLogoPreview(currentLogoUrl);
+  }, [isOpen, currentLogoUrl]);
+
   if (!isOpen) return null;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

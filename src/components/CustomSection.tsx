@@ -6,12 +6,14 @@ import { EditableText } from './EditableText';
 
 interface CustomSectionProps {
   section: PageSection;
-  onEditSection: (section: PageSection) => void;
+  onEditSection: () => void;
+  onUpdateSection: (section: PageSection) => void;
 }
 
 export const CustomSection: React.FC<CustomSectionProps> = ({
   section,
   onEditSection,
+  onUpdateSection,
 }) => {
   const { isEditMode } = useEditMode();
   const content = section.customContent || {
@@ -43,7 +45,7 @@ export const CustomSection: React.FC<CustomSectionProps> = ({
             <EditableText
               value={content.heading}
               onSave={(val) =>
-                onEditSection({
+                onUpdateSection({
                   ...section,
                   title: val,
                   customContent: { ...content, heading: val },
@@ -62,7 +64,7 @@ export const CustomSection: React.FC<CustomSectionProps> = ({
               <EditableText
                 value={content.subheading}
                 onSave={(val) =>
-                  onEditSection({
+                  onUpdateSection({
                     ...section,
                     customContent: { ...content, subheading: val },
                   })
@@ -80,7 +82,7 @@ export const CustomSection: React.FC<CustomSectionProps> = ({
 
           {isEditMode && <div className="mt-3">
             <button
-              onClick={() => onEditSection(section)}
+              onClick={onEditSection}
               className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-[#8b3d4d] bg-white/90 border border-[#e8c0c8] rounded-full hover:bg-[#fff0f3] cursor-pointer shadow-2xs"
             >
               <Edit2 className="w-3.5 h-3.5" /> Edit Section Content

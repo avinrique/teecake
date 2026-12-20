@@ -55,7 +55,7 @@ export const Footer: React.FC<FooterProps> = ({
                 Location: <span className="font-medium text-[#4a1c26]">{contact.cityStateZip}</span>
               </p>
               <p>
-                Call / WhatsApp: <a href={`tel:${contact.phone.replace(/[^0-9]/g, '')}`} className="font-medium text-[#4a1c26] hover:text-[#9e4c5b]">{contact.phone}</a>
+                Call / WhatsApp: <a href={`tel:${contact.phone.replace(/[^0-9+]/g, '')}`} className="font-medium text-[#4a1c26] hover:text-[#9e4c5b]">{contact.phone}</a>
               </p>
               <p>
                 Email: <a href={`mailto:${contact.email}`} className="font-medium text-[#4a1c26] hover:text-[#9e4c5b]">{contact.email}</a>
