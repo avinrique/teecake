@@ -708,15 +708,17 @@ export async function startServer(serverless = false) {
     PORT = 3000;
   }
 
-  const server = app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on http://0.0.0.0:${PORT} (production: ${isProduction})`);
+  // HOST=127.0.0.1 keeps the app reachable only through the reverse proxy on the same machine.
+  const HOST = process.env.HOST || "0.0.0.0";
+  const server = app.listen(PORT, HOST, () => {
+    console.log(`Server running on http://${HOST}:${PORT} (production: ${isProduction})`);
   });
 
   // If in production and PORT is not 3000, also bind 3000 so any internal health checks or proxies succeed
   let secondaryServer: any = null;
   if (PORT !== 3000 && !process.env.NGINX_PORT) {
     try {
-      secondaryServer = app.listen(3000, "0.0.0.0", () => {
+      secondaryServer = app.listen(3000, HOST, () => {
         console.log(`Secondary listener active on http://0.0.0.0:3000`);
       });
       secondaryServer.on("error", (e: any) => {
