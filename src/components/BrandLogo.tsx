@@ -36,9 +36,9 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
   const sizeMap = {
     sm: 'w-10 h-10',
-    md: 'w-14 h-14 sm:w-16 sm:h-16',
-    lg: 'w-20 h-20 sm:w-24 sm:h-24',
-    xl: 'w-28 h-28 sm:w-36 sm:h-36',
+    md: 'w-12 h-12 sm:w-16 sm:h-16',
+    lg: 'w-14 h-14 sm:w-24 sm:h-24',
+    xl: 'w-16 h-16 sm:w-36 sm:h-36',
   };
 
   const displayName = brandName || 'TeeCake';
@@ -59,7 +59,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   };
 
   return (
-    <div className={`flex items-center gap-3 shrink-0 relative group/brand ${className}`}>
+    <div className={`flex items-center gap-2 sm:gap-3 shrink-0 relative group/brand ${className}`}>
       
       {/* Circular Logo Medallion or Uploaded Image */}
       <div
@@ -207,7 +207,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       {showText && (
         <div
           onClick={handleScrollToHome}
-          className="flex flex-col shrink-0 justify-center cursor-pointer"
+          className="flex flex-col shrink-0 justify-center cursor-pointer max-sm:[zoom:0.78]"
           title="TeeCake Creations - Return to Home"
         >
           <div className="flex items-center gap-1.5">

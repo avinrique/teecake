@@ -1695,6 +1695,7 @@ export default function App() {
               case 'signature':
                 contentNode = (
                   <SignatureMenu
+                    orderPhone={contact.phone}
                     items={items}
                     pageTexts={pageTexts}
                     onUpdatePageText={handleUpdatePageText}
@@ -1745,6 +1746,7 @@ export default function App() {
               case 'all-dishes':
                 contentNode = (
                   <AllDishesSection
+                    orderPhone={contact.phone}
                     items={items}
                     pageTexts={pageTexts}
                     onUpdatePageText={handleUpdatePageText}
@@ -1845,6 +1847,7 @@ export default function App() {
 
       {/* Lightbox / Inspector Modal with Full Text Editing (No Pricing) */}
       <LightboxModal
+        orderPhone={contact.phone}
         isOpen={isLightboxOpen}
         onClose={() => setIsLightboxOpen(false)}
         items={items}

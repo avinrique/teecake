@@ -1,4 +1,5 @@
 import { DishImage } from './DishImage';
+import { OrderLink } from './OrderLink';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Sparkles,
@@ -38,6 +39,7 @@ import {
 } from '../utils/persistentStorage';
 
 interface SignatureMenuProps {
+  orderPhone: string;
   items: BakeryItem[];
   pageTexts: PageTexts;
   onUpdatePageText: (field: keyof PageTexts, value: string) => void;
@@ -59,6 +61,7 @@ const STORAGE_TIMER_KEY = 'signature_menu_timer_seconds';
 const STORAGE_FADE_SPEED_KEY = 'signature_fade_speed_mode';
 
 export const SignatureMenu: React.FC<SignatureMenuProps> = ({
+  orderPhone,
   items,
   pageTexts,
   onUpdatePageText,
@@ -142,7 +145,11 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
 
   // Live cycling state
   const [liveIndex, setLiveIndex] = useState<number>(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(
+    () => typeof window === 'undefined' || !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  );
+  // Waits while someone has the mouse over the slideshow.
+  const [isHovered, setIsHovered] = useState(false);
   const liveTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Cross-fading states: hold previous dish while current dish slowly fades in over it
@@ -273,7 +280,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
 
   // Timer interval for advancing liveIndex
   useEffect(() => {
-    if (!isPlaying || signatureDishes.length <= 1) {
+    if (!isPlaying || isHovered || signatureDishes.length <= 1) {
       if (liveTimerRef.current) clearInterval(liveTimerRef.current);
       return;
     }
@@ -286,7 +293,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
     return () => {
       if (liveTimerRef.current) clearInterval(liveTimerRef.current);
     };
-  }, [isPlaying, timerSeconds, signatureDishes.length]);
+  }, [isPlaying, isHovered, timerSeconds, signatureDishes.length]);
 
   const activeDish = currentDish || signatureDishes[liveIndex] || signatureDishes[0];
   const globalIndexOfActive = activeDish
@@ -295,11 +302,13 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
 
   const handlePrevLive = () => {
     if (signatureDishes.length === 0) return;
+    if (!isEditMode) setIsPlaying(false);
     setLiveIndex((prev) => (prev - 1 + signatureDishes.length) % signatureDishes.length);
   };
 
   const handleNextLive = () => {
     if (signatureDishes.length === 0) return;
+    if (!isEditMode) setIsPlaying(false);
     setLiveIndex((prev) => (prev + 1) % signatureDishes.length);
   };
 
@@ -367,7 +376,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
         </div>
 
         {/* Live Status & Comprehensive Timer Controls Bar */}
-        <div className="bg-[#fffdfb]/95 border border-[#e8ccd2] rounded-2xl px-4 py-3 sm:px-5 shadow-sm backdrop-blur-xs mb-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        {isEditMode && <div className="bg-[#fffdfb]/95 border border-[#e8ccd2] rounded-2xl px-4 py-3 sm:px-5 shadow-sm backdrop-blur-xs mb-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
           
           {/* Left: Live Indicator & Status */}
           <div className="flex flex-wrap items-center gap-3">
@@ -623,7 +632,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
             </button>
             </>)}
           </div>
-        </div>
+        </div>}
 
         {/* Save Confirmation Notification Banner */}
         {saveSuccessMessage && (
@@ -666,7 +675,10 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
           <div className="space-y-6">
             
             {/* Main Stage: Live Slow-Fading Screen */}
-            <div className="relative mx-auto max-w-4xl bg-stone-950 rounded-3xl overflow-hidden shadow-2xl border-4 border-white/60 aspect-16/10 sm:aspect-16/9 flex items-center justify-center group">
+            <div
+              onPointerEnter={(e) => e.pointerType === 'mouse' && setIsHovered(true)}
+              onPointerLeave={() => setIsHovered(false)}
+              className="relative mx-auto max-w-4xl bg-stone-950 rounded-3xl overflow-hidden shadow-2xl border-4 border-white/60 aspect-4/5 sm:aspect-16/9 flex items-center justify-center group">
               
               {/* Layer 1: Outgoing Dish (sits in the back during cross-dissolve) */}
               {prevDish && (
@@ -674,6 +686,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
                   src={prevDish.image}
                   alt={prevDish.name}
                   className="absolute inset-0 w-full h-full object-cover"
+                  placeholderClassName="pb-28"
                 />
               )}
 
@@ -687,6 +700,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
                     '--fade-duration': `${fadeDurationMs}ms`,
                   } as React.CSSProperties}
                   className="absolute inset-0 w-full h-full object-cover animate-slow-fade cursor-pointer"
+                  placeholderClassName="pb-28"
                   onClick={() => onOpenLightbox(globalIndexOfActive >= 0 ? globalIndexOfActive : 0)}
                 />
               )}
@@ -697,6 +711,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
                 onClick={handlePrevLive}
                 className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 p-2 sm:p-2.5 bg-black/50 hover:bg-black/80 text-white rounded-full backdrop-blur-md opacity-80 group-hover:opacity-100 transition-all cursor-pointer shadow-lg z-20"
                 title="Previous Dish"
+                aria-label="Previous dish"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -706,6 +721,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
                 onClick={handleNextLive}
                 className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 p-2 sm:p-2.5 bg-black/50 hover:bg-black/80 text-white rounded-full backdrop-blur-md opacity-80 group-hover:opacity-100 transition-all cursor-pointer shadow-lg z-20"
                 title="Next Dish"
+                aria-label="Next dish"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -740,15 +756,28 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
                   </div>
                 )}
 
+                {/* Visitors: pause / play */}
+                {!isEditMode && signatureDishes.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setIsPlaying(!isPlaying)}
+                    className="p-2.5 bg-black/60 hover:bg-black text-white rounded-lg backdrop-blur-xs cursor-pointer transition-colors shadow-md"
+                    aria-label={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
+                    title={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
+                  >
+                    {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                  </button>
+                )}
+
                 {/* Inspect Fullscreen */}
-                <button
+                {isEditMode && <button
                   type="button"
                   onClick={() => onOpenLightbox(globalIndexOfActive >= 0 ? globalIndexOfActive : 0)}
                   className="p-1.5 bg-black/60 hover:bg-black text-white rounded-lg backdrop-blur-xs cursor-pointer transition-colors shadow-md"
                   title="Inspect Fullscreen"
                 >
                   <Maximize2 className="w-4 h-4 text-[#f0afbd]" />
-                </button>
+                </button>}
 
                 {isEditMode && (<>
                 {/* Crop or replace photo */}
@@ -934,7 +963,7 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
                 <div>
                   <div className="flex items-center gap-2 mb-1.5">
                     <span className="font-mono text-[10px] tracking-wider uppercase font-bold text-[#f7cdd6] bg-[#5e2632]/80 px-2 py-0.5 rounded-full border border-white/10 backdrop-blur-xs">
-                      #{liveIndex + 1} of {signatureDishes.length}
+                      {liveIndex + 1} of {signatureDishes.length}
                     </span>
                     <span className="text-[11px] text-white/70 font-sans">Chef&apos;s Signature</span>
                   </div>
@@ -956,11 +985,16 @@ export const SignatureMenu: React.FC<SignatureMenuProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenLightbox(globalIndexOfActive >= 0 ? globalIndexOfActive : 0)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/90 hover:bg-white text-[#5e2632] text-xs font-semibold backdrop-blur-xs shadow-md transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/90 hover:bg-white text-[#5e2632] text-sm font-semibold backdrop-blur-xs shadow-md transition-colors cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5 text-[#9e4c5b]" />
                     <span>View Dish</span>
                   </button>
+                  {!isEditMode && (
+                    <OrderLink phone={orderPhone} dishName={activeDish.name} className="px-4 py-2.5 text-sm rounded-full shadow-md">
+                      Order
+                    </OrderLink>
+                  )}
                 </div>
               </div>
             </div>

@@ -23,8 +23,10 @@ import {
 import { BakeryItem } from '../types';
 import { DEFAULT_CATEGORIES } from '../data/initialData';
 import { useEditMode } from '../context/EditModeContext';
+import { OrderLink } from './OrderLink';
 
 interface LightboxModalProps {
+  orderPhone: string;
   isOpen: boolean;
   onClose: () => void;
   items: BakeryItem[];
@@ -43,6 +45,7 @@ interface LightboxModalProps {
 }
 
 export const LightboxModal: React.FC<LightboxModalProps> = ({
+  orderPhone,
   isOpen,
   onClose,
   items,
@@ -139,6 +142,29 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, isEditingText, currentIndex, items.length]);
 
+  // While open: hold the page still behind the popup, and let the phone's Back button close it.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const isShowing = isOpen && !!currentItem;
+  useEffect(() => {
+    if (!isShowing) return;
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = 'hidden';
+    dialogRef.current?.focus({ preventScroll: true });
+    window.history.pushState({ ...window.history.state, dishPopup: true }, '');
+    const handlePopState = () => onCloseRef.current();
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      document.body.style.overflow = previousOverflow;
+      if (window.history.state?.dishPopup) window.history.back();
+      previousFocus?.focus?.({ preventScroll: true });
+    };
+  }, [isShowing]);
+
   if (!isOpen || !currentItem) return null;
 
   const handlePrev = () => {
@@ -176,7 +202,14 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black/92 backdrop-blur-md select-none">
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={currentItem.name}
+      tabIndex={-1}
+      className="fixed inset-0 z-50 flex flex-col bg-black/92 backdrop-blur-md outline-hidden"
+    >
       
       {/* Top Controls Bar */}
       <div className="flex items-center justify-between px-4 py-3 bg-stone-950/80 border-b border-white/10 z-20">
@@ -195,6 +228,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
             onClick={() => setIsZoomed(!isZoomed)}
             className="p-1.5 text-white/75 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
             title={isZoomed ? 'Zoom Out' : 'Zoom In'}
+            aria-label={isZoomed ? 'Zoom out' : 'Zoom in'}
           >
             {isZoomed ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
@@ -400,7 +434,8 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
           <button
             onClick={onClose}
             className="p-1.5 text-white/70 hover:text-white hover:bg-white/15 rounded-lg transition-colors cursor-pointer ml-2"
-            title="Close Lightbox (Esc)"
+            title="Close (Esc)"
+            aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>
@@ -415,6 +450,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
           onClick={handlePrev}
           className="absolute left-3 md:left-6 top-[calc(21vh+0.75rem)] -translate-y-1/2 md:top-auto md:translate-y-0 z-30 p-3 text-white/80 hover:text-white bg-black/50 hover:bg-black/80 rounded-full backdrop-blur-xs transition-transform hover:scale-110 cursor-pointer shadow-lg"
           title="Previous Dish (Left Arrow)"
+          aria-label="Previous dish"
         >
           <ChevronLeft className="w-6 h-6" />
         </button>
@@ -424,12 +460,28 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
           onClick={handleNext}
           className="absolute right-3 md:right-6 top-[calc(21vh+0.75rem)] -translate-y-1/2 md:top-auto md:translate-y-0 z-30 p-3 text-white/80 hover:text-white bg-black/50 hover:bg-black/80 rounded-full backdrop-blur-xs transition-transform hover:scale-110 cursor-pointer shadow-lg"
           title="Next Dish (Right Arrow)"
+          aria-label="Next dish"
         >
           <ChevronRight className="w-6 h-6" />
         </button>
 
         {/* Center Stage: Photo */}
-        <div className="relative w-full flex-none h-[42vh] md:w-auto md:flex-1 max-w-3xl md:h-full flex items-center justify-center overflow-hidden">
+        <div
+          onTouchStart={(e) => {
+            const t = e.touches[0];
+            touchStartRef.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+          }}
+          onTouchEnd={(e) => {
+            const start = touchStartRef.current;
+            touchStartRef.current = null;
+            if (!start || isZoomed || isEditingText) return;
+            const dx = e.changedTouches[0].clientX - start.x;
+            const dy = e.changedTouches[0].clientY - start.y;
+            if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+            if (dx < 0) handleNext();
+            else handlePrev();
+          }}
+          className="relative w-full flex-none h-[42vh] md:w-auto md:flex-1 max-w-3xl md:h-full flex items-center justify-center overflow-hidden">
           <DishImage
             src={currentItem.image}
             alt={currentItem.name}
@@ -628,13 +680,13 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
                     <span className="inline-block px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-[#5e2632] text-[#f7cdd6] rounded-full">
                       {currentItem.category}
                     </span>
-                    <span className="inline-block px-2 py-0.5 text-[10px] font-medium tracking-wide bg-white/10 text-[#fcdfe5] rounded-full border border-white/10">
-                      {currentItem.dishType === 'signature'
+                    {(isEditMode || currentItem.dishType === 'signature' || currentItem.dishType === 'both' || currentItem.featured) && <span className="inline-block px-2 py-0.5 text-[10px] font-medium tracking-wide bg-white/10 text-[#fcdfe5] rounded-full border border-white/10">
+                      {!isEditMode || currentItem.dishType === 'signature'
                         ? '🌟 Signature Dish'
                         : currentItem.dishType === 'both'
                         ? '🍰 Signature & Gallery'
                         : '🖼️ Gallery Dish'}
-                    </span>
+                    </span>}
                   </div>
                   <h2 className="font-serif-display text-xl font-bold text-white leading-snug">
                     {currentItem.name}
@@ -643,14 +695,20 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
               </div>
 
               {/* Small Description */}
-              <p className="text-xs text-stone-300 leading-relaxed font-light">
+              <p className="text-sm text-stone-200 leading-relaxed">
                 {currentItem.description}
               </p>
+
+              {!isEditMode && (
+                <div className="hidden md:block">
+                  <OrderLink phone={orderPhone} dishName={currentItem.name} className="w-full px-5 py-3 text-sm rounded-full" />
+                </div>
+              )}
 
               {/* Ingredients */}
               <div>
                 <span className="text-[11px] uppercase tracking-wider font-semibold text-stone-400 flex items-center gap-1 mb-2">
-                  <Tag className="w-3 h-3 text-[#f0afbd]" /> Ingredients & Elements
+                  <Tag className="w-3 h-3 text-[#f0afbd]" /> Ingredients
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {currentItem.ingredients.map((ing, idx) => (
@@ -755,16 +813,23 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
         </div>
       </div>
 
-      {/* Bottom Quick Thumbnail Filmstrip (25 photos) with Easy Swap */}
-      <div className="bg-stone-950/95 border-t border-white/15 px-4 py-2.5 z-20">
-        <div className="flex items-center justify-between mb-1.5 px-1">
+      {/* Phones: the order button stays in reach */}
+      {!isEditMode && (
+        <div className="md:hidden bg-stone-950/95 border-t border-white/15 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] z-20">
+          <OrderLink phone={orderPhone} dishName={currentItem.name} className="w-full px-5 py-3 text-sm rounded-full" />
+        </div>
+      )}
+
+      {/* Bottom thumbnail filmstrip */}
+      <div className={`${isEditMode ? '' : 'hidden md:block'} bg-stone-950/95 border-t border-white/15 px-4 py-2.5 z-20`}>
+        {isEditMode && <div className="flex items-center justify-between mb-1.5 px-1">
           <span className="text-[11px] uppercase tracking-wider text-stone-400 font-semibold flex items-center gap-1.5">
-            Quick Filmstrip ({items.length} photos) — click any to jump{isEditMode ? ', or use swap buttons' : ''}
+            Quick Filmstrip ({items.length} photos) — click any to jump, or use swap buttons
           </span>
           <span className="text-[11px] text-[#f7cdd6]">
             Active: #{currentIndex + 1} &bull; {currentItem.name}
           </span>
-        </div>
+        </div>}
 
         {/* Filmstrip Horizontal Track */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-thin scrollbar-thumb-stone-700">

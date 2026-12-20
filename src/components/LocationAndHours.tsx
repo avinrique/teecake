@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { CafeContactDetails, PageTexts } from '../types';
 import { EditableText } from './EditableText';
+import { OrderLink } from './OrderLink';
 
 interface LocationAndHoursProps {
   contact: CafeContactDetails;
@@ -101,6 +102,8 @@ export const LocationAndHours: React.FC<LocationAndHoursProps> = ({
               </div>
 
               <div className="space-y-4">
+                <OrderLink phone={contact.phone} className="w-full px-5 py-3 text-sm rounded-full" />
+
                 {/* Phone & WhatsApp */}
                 <div className="p-3.5 bg-[#fdf5f7] border border-[#f3d3dc] rounded-xl flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
@@ -109,7 +112,7 @@ export const LocationAndHours: React.FC<LocationAndHoursProps> = ({
                     </div>
                     <div>
                       <span className="text-[11px] font-semibold text-[#8a5762] uppercase tracking-wider block">
-                        Contact / WhatsApp Number
+                        Call or WhatsApp
                       </span>
                       <a
                         href={`tel:${contact.phone.replace(/[^0-9+]/g, '')}`}
@@ -121,16 +124,16 @@ export const LocationAndHours: React.FC<LocationAndHoursProps> = ({
                   </div>
                   <a
                     href={`tel:${contact.phone.replace(/[^0-9+]/g, '')}`}
-                    className="px-3 py-1 bg-[#9e4c5b] text-white text-xs font-semibold rounded-full hover:bg-[#853c49] transition-colors shrink-0"
+                    className="px-4 py-2 bg-white border border-[#e8c0c8] text-[#8b3d4d] text-sm font-semibold rounded-full hover:bg-[#faeaee] transition-colors shrink-0"
                   >
-                    Call Now
+                    Call
                   </a>
                 </div>
 
                 {/* Email Address */}
                 <div className="p-3.5 bg-[#fdf5f7] border border-[#f3d3dc] rounded-xl flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 bg-white rounded-lg text-[#9e4c5b] shadow-2xs">
+                    <div className="hidden sm:block p-2 bg-white rounded-lg text-[#9e4c5b] shadow-2xs">
                       <Mail className="w-4 h-4" />
                     </div>
                     <div>
@@ -139,7 +142,7 @@ export const LocationAndHours: React.FC<LocationAndHoursProps> = ({
                       </span>
                       <a
                         href={`mailto:${contact.email}`}
-                        className="text-sm font-semibold text-[#4a1c26] hover:text-[#9e4c5b] transition-colors break-all"
+                        className="text-[13px] sm:text-sm font-semibold text-[#4a1c26] hover:text-[#9e4c5b] transition-colors [overflow-wrap:anywhere]"
                       >
                         {contact.email}
                       </a>
@@ -147,9 +150,9 @@ export const LocationAndHours: React.FC<LocationAndHoursProps> = ({
                   </div>
                   <a
                     href={`mailto:${contact.email}`}
-                    className="px-3 py-1 bg-white border border-[#e8c0c8] text-[#8b3d4d] text-xs font-semibold rounded-full hover:bg-[#faeaee] transition-colors shrink-0"
+                    className="px-4 py-2 bg-white border border-[#e8c0c8] text-[#8b3d4d] text-sm font-semibold rounded-full hover:bg-[#faeaee] transition-colors shrink-0"
                   >
-                    Send Email
+                    Email
                   </a>
                 </div>
 
@@ -242,7 +245,7 @@ export const LocationAndHours: React.FC<LocationAndHoursProps> = ({
               <div className="flex items-center gap-2.5 text-[#854522] mb-2 font-serif-display font-semibold text-base">
                 <ShoppingBag className="w-4 h-4 text-[#c99750]" /> Pre-Orders & Collection Notice
               </div>
-              <p className="text-xs text-[#6f4b3d] leading-relaxed mb-4">
+              <p className="text-sm text-[#6f4b3d] leading-relaxed mb-4">
                 {contact.pickupNotice}
               </p>
               <div className="pt-3 border-t border-[#f0ded5] flex items-center justify-between">

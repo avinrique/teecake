@@ -1261,7 +1261,7 @@
     }
   ],
   "customLogoUrl": "/uploads/logo_b8t0adwr.jpg",
-  "timerSeconds": 1,
+  "timerSeconds": 4,
   "fadeMode": "slow",
   "showCarouselTrack": false,
   "serverSavedAt": "2026-12-19T18:48:29.881Z",
@@ -1307,5 +1307,5 @@
       "addedAt": 1793805199195
     }
   ],
-  "stateRevision": "0de54996-7d71-4360-9e2b-dbd2267a10ff"
+  "stateRevision": "e9b50466-0d27-4eb2-9636-babee215fb30"
 }

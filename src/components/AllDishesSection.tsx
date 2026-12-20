@@ -1,5 +1,6 @@
 import { DishImage } from './DishImage';
-import React, { useState } from 'react';
+import { OrderLink } from './OrderLink';
+import React, { useEffect, useState } from 'react';
 import {
   Sparkles,
   Search,
@@ -25,8 +26,11 @@ import { EditableText } from './EditableText';
 import { EditFiltersModal } from './EditFiltersModal';
 import { useEditMode } from '../context/EditModeContext';
 
+const VISITOR_PAGE_SIZE = 12;
+
 interface AllDishesSectionProps {
   items: BakeryItem[];
+  orderPhone: string;
   pageTexts: PageTexts;
   onUpdatePageText: (field: keyof PageTexts, value: string) => void;
   onOpenLightbox: (index: number) => void;
@@ -46,6 +50,7 @@ interface AllDishesSectionProps {
 
 export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
   items,
+  orderPhone,
   pageTexts,
   onUpdatePageText,
   onOpenLightbox,
@@ -74,6 +79,10 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
   const [quickAddOpen, setQuickAddOpen] = useState<boolean>(false);
   const [quickAddValue, setQuickAddValue] = useState<string>('');
   const [filterWarning, setFilterWarning] = useState<string | null>(null);
+
+  // Visitors see the catalogue in batches; the owner always sees every dish.
+  const [visibleCount, setVisibleCount] = useState(VISITOR_PAGE_SIZE);
+  useEffect(() => setVisibleCount(VISITOR_PAGE_SIZE), [activeFilter, selectedCategory, searchQuery]);
 
   const triggerFilterWarning = (msg: string) => {
     setFilterWarning(msg);
@@ -198,6 +207,8 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
     return true;
   });
 
+  const shownItems = isEditMode ? filteredItems : filteredItems.slice(0, visibleCount);
+
   // Handle inline rename of a filter
   const handleStartInlineEdit = (catName: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -284,7 +295,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
             />
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          {isEditMode && <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#fff3f5] border border-[#f0cdd4] text-[#853443]">
               🌟 {signatureCount} Signature Dishes
             </span>
@@ -296,7 +307,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#9e4c5b] text-white shadow-xs">
               🍰 {items.length} Total Creations
             </span>
-          </div>
+          </div>}
         </div>
 
         {/* Toolbar & Filter Controls */}
@@ -359,11 +370,12 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
               <div className="relative flex-1 sm:w-64 min-w-[180px]">
                 <Search className="w-4 h-4 text-[#9e4c5b] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
-                  type="text"
+                  type="search"
+                  aria-label="Search cakes and ingredients"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={`Search all ${items.length} creations & ingredients...`}
-                  className="w-full pl-9 pr-4 py-2 text-xs bg-white border border-[#ebd0d6] rounded-xl text-stone-800 placeholder:text-stone-400 focus:outline-hidden focus:ring-2 focus:ring-[#9e4c5b] shadow-2xs"
+                  placeholder="Search cakes or ingredients…"
+                  className="w-full pl-9 pr-4 py-2.5 text-base sm:text-sm bg-white border border-[#ebd0d6] rounded-xl text-stone-800 placeholder:text-stone-400 focus:outline-hidden focus:ring-2 focus:ring-[#9e4c5b] shadow-2xs"
                 />
               </div>
 
@@ -407,7 +419,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
 
           {/* Category Pills Bar with Self-Editing controls */}
           <div className="pt-3 border-t border-[#f2dbe0] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-1 flex-1 min-w-0">
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-1 basis-full sm:basis-0 sm:flex-1 min-w-0">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#8a5762] flex items-center gap-1 mr-1 shrink-0">
                 <Filter className="w-3.5 h-3.5 text-[#9e4c5b]" /> Filters:
               </span>
@@ -478,6 +490,15 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                   <div
                     key={cat}
                     onClick={() => setSelectedCategory(cat)}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={isSelected}
+                    onKeyDown={(e) => {
+                      if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        setSelectedCategory(cat);
+                      }
+                    }}
                     className={`group/pill relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 border ${
                       isSelected
                         ? 'bg-[#5e2632] text-white border-[#5e2632] shadow-xs'
@@ -573,18 +594,18 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
               <button
                 type="button"
                 onClick={handleToggleAllIngredients}
-                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-[#8b3d4d] hover:text-[#5e2632] bg-[#faeaee] hover:bg-[#f6dce2] border border-[#ebd0d6] rounded-xl shadow-2xs cursor-pointer transition-colors"
-                title={areAllIngredientsExpanded ? "Minimize all dishes to short ingredients view" : "Pop down full ingredients for all dishes"}
+                className={`${isEditMode ? 'inline-flex' : 'hidden sm:inline-flex'} items-center gap-1.5 px-3 py-1 text-xs font-semibold text-[#8b3d4d] hover:text-[#5e2632] bg-[#faeaee] hover:bg-[#f6dce2] border border-[#ebd0d6] rounded-xl shadow-2xs cursor-pointer transition-colors`}
+                title={areAllIngredientsExpanded ? "Show short ingredient lists" : "Show full ingredients for every dish"}
               >
                 {areAllIngredientsExpanded ? (
                   <>
                     <ChevronUp className="w-3.5 h-3.5 text-[#8b3d4d]" />
-                    <span>Minimize All Ingredients</span>
+                    <span>Hide ingredients</span>
                   </>
                 ) : (
                   <>
                     <ChevronDown className="w-3.5 h-3.5 text-[#8b3d4d]" />
-                    <span>Expand All Ingredients</span>
+                    <span>Show all ingredients</span>
                   </>
                 )}
               </button>
@@ -665,7 +686,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filteredItems.map((item) => {
+              {shownItems.map((item) => {
                 const originalIndex = items.findIndex((i) => i.id === item.id);
                 const isSignature = item.featured || item.dishType === 'signature' || item.dishType === 'both';
                 const isGallery = item.inGallery || item.dishType === 'gallery' || item.dishType === 'both';
@@ -743,7 +764,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                               🌟 Signature
                             </span>
                           )}
-                          {isGallery && (
+                          {isEditMode && isGallery && (
                             <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[#804824]/90 text-[#fdecdb] rounded-full backdrop-blur-xs shadow-2xs">
                               🖼️ Gallery
                             </span>
@@ -951,7 +972,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                         return (
                           <div className="space-y-2">
                             {/* Dish Description: clamps when minimized, shows full text when expanded */}
-                            <p className={`text-xs text-[#5d4449] leading-relaxed transition-all ${isExpanded ? '' : 'line-clamp-2'}`}>
+                            <p className={`text-sm text-[#5d4449] leading-relaxed transition-all ${isExpanded ? '' : 'line-clamp-2'}`}>
                               {item.description}
                             </p>
 
@@ -979,11 +1000,11 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                                         ? 'bg-[#faeaee] hover:bg-[#f5d5de] text-[#8b3d4d] hover:text-[#5e2632] border-[#ebd0d6]'
                                         : 'bg-white hover:bg-[#faeaee] text-[#783944] hover:text-[#5e2632] border-[#ebd0d6] hover:border-[#cf8a99] hover:scale-105'
                                     }`}
-                                    title={isExpanded ? 'Minimize details & ingredients for this dish' : 'Maximize details & ingredients for this dish'}
+                                    title={isExpanded ? 'Show less' : 'Show the full description and ingredients'}
                                   >
                                     {isExpanded ? (
                                       <>
-                                        <span>Minimize</span>
+                                        <span>Show less</span>
                                         <ChevronUp className="w-2.5 h-2.5 text-[#8b3d4d]" />
                                       </>
                                     ) : (
@@ -1004,7 +1025,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
 
                   {/* Card Bottom Actions */}
                   <div className="px-4 py-2.5 bg-stone-50/60 border-t border-[#f2dbe0] flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-1.5">
+                    <div className={isEditMode ? 'flex items-center gap-1.5' : 'hidden'}>
                       {isEditMode && (
                       <>
                       <button
@@ -1044,7 +1065,7 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className={`flex items-center gap-2 ${isEditMode ? '' : 'w-full justify-between'}`}>
                       {isEditMode && (
                       <button
                         type="button"
@@ -1058,16 +1079,36 @@ export const AllDishesSection: React.FC<AllDishesSectionProps> = ({
                       )}
                       <button
                         onClick={() => onOpenLightbox(originalIndex >= 0 ? originalIndex : 0)}
-                        className="text-stone-500 hover:text-stone-800 font-medium cursor-pointer"
+                        className="py-2 text-sm text-[#7a3b47] hover:text-[#4a1c26] font-semibold cursor-pointer"
                       >
-                        Details →
+                        Details
                       </button>
+                      {!isEditMode && (
+                        <OrderLink phone={orderPhone} dishName={item.name} className="px-4 py-2 text-sm rounded-full">
+                          Order
+                        </OrderLink>
+                      )}
                     </div>
                   </div>
                 </div>
               );
             })}
           </div>
+
+          {shownItems.length < filteredItems.length && (
+            <div className="mt-8 text-center">
+              <p className="mb-3 text-sm text-[#4a1c26]">
+                Showing {shownItems.length} of {filteredItems.length}
+              </p>
+              <button
+                type="button"
+                onClick={() => setVisibleCount((n) => n + VISITOR_PAGE_SIZE)}
+                className="px-6 py-3 text-sm font-semibold text-[#7a2c3d] bg-white border border-[#e8c0c8] hover:bg-[#fff0f3] rounded-full shadow-sm cursor-pointer transition-colors"
+              >
+                Show more bakes
+              </button>
+            </div>
+          )}
         </div>
       )}
 

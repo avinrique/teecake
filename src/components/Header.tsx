@@ -30,6 +30,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { OrderLink } from './OrderLink';
 import { BackdropSettings, CafeContactDetails, PageSection, BakeryItem, PageTexts } from '../types';
 import { FLOWER_BLOSSOM_PRESETS } from '../data/initialData';
 import { compressImageDataUrl } from '../utils/persistentStorage';
@@ -249,7 +250,7 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="sticky top-0 z-40 bg-[#fffdfa]/85 backdrop-blur-md border-b border-[#edd4d9] transition-all duration-200">
       
       {/* Top micro-bar with domain, phone, and auto-loop status button */}
-      <div className="bg-[#fcedf0] border-b border-[#edd4d9]/70 px-4 py-1.5 text-xs text-[#6e3943] flex items-center justify-between">
+      <div className={`bg-[#fcedf0] border-b border-[#edd4d9]/70 px-4 py-1.5 text-xs text-[#6e3943] ${isEditMode ? 'flex' : 'hidden sm:flex'} items-center justify-between`}>
         <div className="flex items-center gap-4">
           <span className="font-mono tracking-wider font-semibold text-[#8b3d4d] flex items-center gap-1">
             <Sparkles className="w-3 h-3 text-[#c99750]" /> {contact.domain}
@@ -875,7 +876,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Top Header Bar: Logo & Action Buttons */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between min-h-[4.75rem] py-2.5 gap-4">
+        <div className="flex items-center justify-between min-h-16 sm:min-h-[4.75rem] py-2 sm:py-2.5 gap-2 sm:gap-4">
           
           {/* Brand Logo & Bakery Name - Ample breathing room, shrink-0 to never compress */}
           <div className="flex items-center gap-3 shrink-0">
@@ -929,13 +930,14 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 onClick={onOpenShareModal}
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-[#5e2632] bg-[#fdf0f3] hover:bg-[#faeaee] border border-[#e4b3bc] transition-all cursor-pointer shrink-0 shadow-2xs hover:shadow-xs"
-                title="Share live link with friends & verify cloud synchronization"
+                title="Share this website"
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 <Share2 className="w-3.5 h-3.5 text-[#9e4c5b]" />
-                <span>Share with Friends</span>
+                <span>Share</span>
               </button>
             )}
+
+            {!isEditMode && <OrderLink phone={contact.phone} className="px-4 py-2 text-sm rounded-full shrink-0" />}
 
             {/* Editing Action Buttons - Only visible when Editor is Unhidden */}
             {isEditMode && (
@@ -1070,7 +1072,8 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Mobile controls */}
-          <div className="flex sm:hidden items-center gap-2 shrink-0">
+          <div className="flex sm:hidden items-center gap-1 shrink-0">
+            {!isEditMode && <OrderLink phone={contact.phone} className="px-3.5 py-2.5 text-sm rounded-full">Order</OrderLink>}
             {isEditMode && <button
               onClick={() => setShowBackdropControls(!showBackdropControls)}
               className="p-2 rounded-lg text-[#5e2632] hover:bg-[#fcedf0] transition-colors"
@@ -1081,7 +1084,9 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="p-2 rounded-lg text-[#5e2632] hover:bg-[#fcedf0] transition-colors"
+              className="p-2.5 -mr-2 rounded-lg text-[#5e2632] hover:bg-[#fcedf0] transition-colors"
+              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isMobileMenuOpen}
             >
               {isMobileMenuOpen ? <X className="w-6 h-6" /> : <MenuIcon className="w-6 h-6" />}
             </button>
@@ -1090,7 +1095,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Dedicated Navigation Bar Placed Under Logo & Bakery Name */}
-      <div className="border-t border-[#f0dce1]/90 bg-[#fffbfc]/90 backdrop-blur-md shadow-2xs">
+      <div className="hidden sm:block border-t border-[#f0dce1]/90 bg-[#fffbfc]/90 backdrop-blur-md shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex items-center gap-1.5 sm:gap-2 md:gap-3 overflow-x-auto py-2 scrollbar-none">
             {navLinks.map((link) => (
@@ -1135,7 +1140,7 @@ export const Header: React.FC<HeaderProps> = ({
                     document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }
                 }}
-                className="text-sm font-medium text-[#4a3539] hover:text-[#9e4c5b] py-2 border-b border-stone-100 cursor-pointer"
+                className="text-sm font-medium text-[#4a3539] hover:text-[#9e4c5b] py-3 border-b border-stone-100 cursor-pointer"
               >
                 {link.label}
               </a>
@@ -1178,9 +1183,8 @@ export const Header: React.FC<HeaderProps> = ({
                 }}
                 className="w-full justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-[#5e2632] bg-[#fdf0f3] border border-[#e4b3bc] shadow-xs cursor-pointer"
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 <Share2 className="w-4 h-4 text-[#9e4c5b]" />
-                <span>Share with Friends</span>
+                <span>Share</span>
               </button>
             )}
 
