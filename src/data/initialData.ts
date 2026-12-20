@@ -313,7 +313,7 @@ export const INITIAL_BACKDROP_SETTINGS: BackdropSettings = {
 
 export const INITIAL_CONTACT_DETAILS: CafeContactDetails = {
   "name": "TeeCake Creations",
-  "domain": "teecakecreations.co.uk",
+  "domain": "teecakecreations.com",
   "tagline": "Artisanal Home Bakehouse & Botanical Patisserie",
   "subheading": "Handcrafted small-batch artisanal cakes, delicate pastries, and hearth breads baked fresh to order from our home kitchen atelier.",
   "address": "Artisanal Home Bakehouse Studio",
