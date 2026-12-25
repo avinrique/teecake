@@ -6,7 +6,7 @@
     "api/teecake.ts": { "includeFiles": "dist/index.html" }
   },
   "routes": [
-    { "src": "^/(?:index\\.html|admin/?)?$", "dest": "/api/teecake" },
+    { "src": "^/(?:index\\.html|admin/?|login/?)?$", "dest": "/api/teecake" },
     { "src": "^/(api/.*|uploads/.*|healthz|_health)$", "dest": "/api/teecake" },
     { "handle": "filesystem" }
   ]

@@ -629,7 +629,7 @@ export async function startServer(serverless = false) {
 
   if (serverless) {
     app.use(handleError);
-    app.get(["/", "/index.html", "/admin", "/api/teecake"], (_req, res) => serveInjectedIndexHtml(path.join(distPath, "index.html"), res));
+    app.get(["/", "/index.html", "/admin", "/login", "/api/teecake"], (_req, res) => serveInjectedIndexHtml(path.join(distPath, "index.html"), res));
     return app;
   }
 
@@ -653,7 +653,7 @@ export async function startServer(serverless = false) {
 
       // Intercept HTML page requests in dev mode to inject window.__SERVER_APP_STATE__
       app.use(async (req, res, next) => {
-        const isHtml = req.method === "GET" && (req.headers.accept?.includes("text/html") || req.path === "/" || req.path === "/index.html" || /^\/admin\/?$/.test(req.path));
+        const isHtml = req.method === "GET" && (req.headers.accept?.includes("text/html") || req.path === "/" || req.path === "/index.html" || /^\/(?:admin|login)\/?$/i.test(req.path));
         if (isHtml && !req.path.startsWith("/api/") && !req.path.startsWith("/uploads/")) {
           try {
             const template = fs.readFileSync(path.join(process.cwd(), "index.html"), "utf-8");
